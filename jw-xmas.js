@@ -33,7 +33,7 @@ const css=`html.jw-xmas #jwVillage .jwv-stage::after{content:'';position:absolut
  background:linear-gradient(to top,rgba(255,255,255,.38),rgba(255,255,255,0));z-index:3}
 html.jw-xmas #jwVillage .jwv-stage{position:relative}`;
 function style(){if(document.getElementById('jwXmasStyle'))return;const s=document.createElement('style');s.id='jwXmasStyle';s.textContent=css;(document.head||document.documentElement).appendChild(s);}
-let swept=false;function sweep(){if(swept||!ended())return;swept=true;on=false;try{localStorage.removeItem(KEY);localStorage.removeItem('jw_xmas_wear_v1')}catch(e){}document.documentElement.classList.remove('jw-xmas');}
+let swept=false;function sweep(){if(swept||!ended())return;swept=true;on=false;try{localStorage.removeItem(KEY);localStorage.removeItem('jw_xmas_wear_v1');localStorage.removeItem('jw_xmas_rudolph_v1')}catch(e){}document.documentElement.classList.remove('jw-xmas');}
 function tick(){sweep();install();try{install2()}catch(e){}applyVillage();}
 document.addEventListener('DOMContentLoaded',()=>{style();paint();tick();setInterval(tick,700);});
 })(window);
