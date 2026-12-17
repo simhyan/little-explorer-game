@@ -3635,7 +3635,9 @@ const oldMenu=menu;menu=function(){const r=oldMenu.apply(this,arguments);install
  const current=new Map();for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&allowed(k))current.set(k,localStorage.getItem(k));}
  function profiles(raw){const a=JSON.parse(raw??'[]');if(!Array.isArray(a)||a.some(x=>!x||typeof x.name!=='string'||!['유치원','초1','초2','초3','초4','초5','초6'].includes(x.grade)))throw Error('탐험가 목록 형식 오류');return a;}
  const cp=profiles(current.get(registry)),ip=profiles(incoming.get(registry));
- const ckeys=[...current.keys()].filter(k=>k!==registry),ikeys=[...incoming.keys()].filter(k=>k!==registry);
+ /* V236.55: 게임이 켜질 때 저장되는 '이름 없는 빈 장비 기록'은 기존 기록으로 보지 않음(새 기기 복원이 막히던 문제). 지우지는 않음 */
+ const blankGear=k=>{if(cp.length||k!=='little_lab_gear8_v1__')return false;try{const g=JSON.parse(current.get(k));return Array.isArray(g.owned)&&!g.owned.length&&!Object.keys(g.eq||{}).length&&!Object.keys(g.enhancements||{}).length;}catch{return false;}};
+ const ckeys=[...current.keys()].filter(k=>k!==registry&&!blankGear(k)),ikeys=[...incoming.keys()].filter(k=>k!==registry);
  if(!cp.length&&!ckeys.length){return {mode:'fresh',entries:entries.filter(([k,v])=>current.get(k)!==v)};}
  const names=a=>a.map(x=>JSON.stringify([x.name,x.grade])).sort().join('\n');
  if(names(cp)===names(ip)&&ckeys.length===ikeys.length&&ckeys.every(k=>incoming.has(k)&&incoming.get(k)===current.get(k)))return {mode:'identical',entries:[]};
@@ -3962,7 +3964,7 @@ return {mount};
 
 .jw71-battle[data-jw126-mode="rig-lite"] .jw126-trail[data-grade]{filter:none;box-shadow:none}
 .jw71-battle[data-jw126-mode="rig-lite"] .jw126-ring[data-grade]{box-shadow:none}
-</style><script>window.__jwCompact226Run(58);</script><div id="jw186Version" style="position:fixed;bottom:2px;right:4px;z-index:99999;font:700 10px system-ui;color:#fff;background:#261638e8;border-radius:4px;padding:2px 5px;pointer-events:none" aria-label="게임 버전 V236.54">V236.54</div><style id="jw139-subject-nav-style">#jw139SubjectBack{margin:0 0 8px;min-height:40px;display:block;width:max-content;max-width:100%;padding:8px 15px;border:1px solid #bca4f0;border-radius:12px;background:#352b70;color:#fff;font:700 14px system-ui;cursor:pointer}</style>
+</style><script>window.__jwCompact226Run(58);</script><div id="jw186Version" style="position:fixed;bottom:2px;right:4px;z-index:99999;font:700 10px system-ui;color:#fff;background:#261638e8;border-radius:4px;padding:2px 5px;pointer-events:none" aria-label="게임 버전 V236.55">V236.55</div><style id="jw139-subject-nav-style">#jw139SubjectBack{margin:0 0 8px;min-height:40px;display:block;width:max-content;max-width:100%;padding:8px 15px;border:1px solid #bca4f0;border-radius:12px;background:#352b70;color:#fff;font:700 14px system-ui;cursor:pointer}</style>
 <script id="jw139-subject-nav">(()=>{
 const single=()=>!reviewMode&&Object.prototype.hasOwnProperty.call(DATA,subject)&&subject!=='종합 탐험'&&phaseMode!=='boss'&&phaseMode!=='coop'&&phaseMode!=='jw71raid';
 function go(){if(document.getElementById('question')&&answered){return;}document.getElementById('home')?.click();if(document.getElementById('jq38ui'))window.JW139OpenSubjects?.();}
