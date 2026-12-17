@@ -8,10 +8,11 @@ const NOW=(()=>{try{const v=new URLSearchParams(location.search).get('xmasdate')
 const ended=()=>((NOW||new Date())>=END);
 const q=(()=>{try{return new URLSearchParams(location.search).get('xmas')}catch(e){return null}})();
 let on=ended()?false:q==='0'?false:q==='1'?true:(()=>{try{return localStorage.getItem(KEY)!=='0'}catch(e){return true}})();
+/* V236.56: 느리고 무거운 캐롤 → 발랄한 편곡(xmas2_*). 예전 곡은 xmas_* 로 남아 있음 */
 const SONG={login:'deckthehalls',village:'jinglebells',quiz:'wewish',finish:'joytotheworld',chests:'joytotheworld',
-  gear:'silentnight',bag:'silentnight',workshop:'deckthehalls',blueprints:'silentnight',salvage:'deckthehalls'};
+  gear:'wenceslas',bag:'wenceslas',workshop:'deckthehalls',blueprints:'wenceslas',salvage:'deckthehalls'};
 W.JWXmas={ended,end:END,isOn:()=>on&&!ended(),set(v){if(ended())v=false;on=!!v;try{localStorage.setItem(KEY,on?'1':'0')}catch(e){}paint();applyVillage();try{W.dispatchEvent(new CustomEvent('jwxmas',{detail:{on}}))}catch(e){}}};
-W.JWXmasSong=k=>on&&!ended()&&SONG[k]?'xmas/xmas_'+SONG[k]+'.mp3':null;
+W.JWXmasSong=k=>on&&!ended()&&SONG[k]?'xmas/xmas2_'+SONG[k]+'.mp3':null;
 /* 🎄 버튼(♫ 옆) */
 let btn=null,btn2=null;
 function paint(){for(const b of [btn,btn2]){if(!b)continue;b.style.opacity=on?'1':'.45';b.setAttribute('aria-pressed',String(on));b.title=on?'크리스마스 끄기':'크리스마스 켜기';b.setAttribute('aria-label',b.title);}document.documentElement.classList.toggle('jw-xmas',on);}

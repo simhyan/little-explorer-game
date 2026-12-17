@@ -19,12 +19,25 @@ function wrap(name,fns){
   Object.defineProperty(window,name,{configurable:true,enumerable:true,get:function(){return held;},set:function(v){held=patch(v);}});
 }
 var no=function(){},F=function(){return false;};
-wrap('JW216Rig',[['mount',no],['beginContact',F]]);
+// V236.56: 치비는 다음 문제로 너무 빨리(0.25초) 넘어가 공격이 안 보였음 → 공격이 끝날 때까지 기다림. '연출 절약'은 예전 그대로.
+function lite(){try{return !!(window.JW86Visual&&window.JW86Visual.lite());}catch(e){return false;}}
+function delay(defeated){return !lite()&&document.querySelector('.jw71-battle .jw71-hero[data-jw-chibi]')?(defeated?980:680):null;}
+wrap('JW216Rig',[['mount',no],['beginContact',F],['answerDelay',delay]]);
 wrap('JW126Fairy',[['mount',no],['onContact',F]]);
 // 2) 전투에 나오는 .jw71-hero 를 치비 한 장 그림으로 바꾼다.
 var CSS='.jw71-hero[data-jw-chibi]{align-items:flex-end!important;justify-content:center!important}'+
 '.jw71-hero[data-jw-chibi] img{width:auto!important;height:auto!important;max-width:100%;object-fit:contain;image-rendering:auto;box-shadow:none!important;border:0!important;border-radius:0!important;background:none!important;filter:drop-shadow(0 6px 5px rgba(0,0,0,.35))}'+
-'.jw71-hero[data-jw-chibi][data-jw216-active]{animation:none}';
+'.jw71-hero[data-jw-chibi][data-jw216-active]{animation:none}'+
+'@keyframes jwcStrike{0%,100%{transform:none}20%{transform:translate3d(-8%,0,0) rotate(-9deg)}38%{transform:translate3d(30%,-2%,0) rotate(13deg) scale(1.05)}56%{transform:translate3d(22%,0,0) rotate(7deg) scale(1.02)}}'+
+'@keyframes jwcHurt{0%,100%{transform:none;filter:none}22%{transform:translate3d(-13%,0,0) rotate(-9deg);filter:brightness(1.5)}48%{transform:translate3d(-7%,0,0) rotate(-4deg)}70%{transform:translate3d(2%,0,0)}}'+
+'@keyframes jwcWin{0%,100%{transform:none}35%{transform:translate3d(0,-10%,0) rotate(-3deg) scale(1.04)}70%{transform:translate3d(0,-2%,0)}}'+
+'html:not([data-jw86-motion=lite]) .jw71-battle:has(.jw71-hero[data-jw-chibi]){--jw81-contact:230ms}'+
+'html:not([data-jw86-motion=lite]) .jw71-battle .jw71-field .jw71-hero[data-jw-chibi][data-jw-chibi]{transform-origin:50% 95%}'+
+'html:not([data-jw86-motion=lite]) .jw71-battle.jw71-hit .jw71-field .jw71-hero[data-jw-chibi][data-jw-chibi]{animation:jwcStrike .6s ease-out both!important}'+
+'html:not([data-jw86-motion=lite]) .jw71-battle.jw71-hit.jw71-defeat .jw71-field .jw71-hero[data-jw-chibi][data-jw-chibi]{animation:jwcStrike .56s ease-out,jwcWin .38s .56s ease-out!important}'+
+'html:not([data-jw86-motion=lite]) .jw71-battle.jw71-miss .jw71-field .jw71-hero[data-jw-chibi][data-jw-chibi]{animation:jwcHurt .55s ease-out both!important}'+
+'html:not([data-jw86-motion=lite]) .jw71-battle.jw73-enemy-hit:has(.jw71-hero[data-jw-chibi]) .jw71-field .jw71-enemy{animation-duration:.32s}'+
+'html:not([data-jw86-motion=lite]) .jw71-battle.jw71-hit:has(.jw71-hero[data-jw-chibi]) .jw71-field .jw73-fx-run,html:not([data-jw86-motion=lite]) .jw71-battle.jw71-hit:not(.jw71-defeat):has(.jw71-hero[data-jw-chibi]) .jw73-overlay:before,html:not([data-jw86-motion=lite]) .jw71-battle.jw71-hit:not(.jw71-defeat):has(.jw71-hero[data-jw-chibi]) .jw73-overlay:after{animation-duration:.34s}';
 var st=document.createElement('style');st.id='jw-battle-chibi-css';st.textContent=CSS;(document.head||document.documentElement).appendChild(st);
 function grade(){
   try{var g=window.LabGearBridge.load(),o=(g.eq||{}).outfit;var n=Number(String(o||'').slice(-1));return isFinite(n)&&o?Math.max(0,Math.min(5,n)):0;}catch(e){return 0;}
@@ -38,6 +51,28 @@ function fix(h){
   h.innerHTML='';var im=new Image();im.src=e.src;im.alt=h.getAttribute('aria-label')||'';im.draggable=false;
   // 높이: 상자 안에서 한 단계 작게(치비는 키가 작다) 가로 길이도 상자 안에 들어오도록
   var r=e.w/e.h;im.style.height='56%';im.style.maxWidth='100%';h.appendChild(im);
+  watch(h.closest('.jw71-battle'));
+}
+// V236.56: 공격·피격 소리(바로 합성, 파일 없음). '모든 음성 끄기'면 조용히.
+var actx=null;
+function quiet(){try{var x=loadSettings();if(x.muted||x.mute)return true;}catch(e){}return false;}
+function hitSound(kind){
+  if(quiet())return;
+  try{
+    var C=window.AudioContext||window.webkitAudioContext;if(!C)return;if(!actx||actx.state==='closed')actx=new C();
+    if(actx.state!=='running'){var p=actx.resume();if(p&&p.catch)p.catch(no);}
+    var c=actx,t=c.currentTime+.01,hit=t+(lite()?.02:.22),out=c.createGain();out.gain.value=.5;out.connect(c.destination);
+    var n=Math.floor(c.sampleRate*.3),b=c.createBuffer(1,n,c.sampleRate),d=b.getChannelData(0);for(var i=0;i<n;i++)d[i]=Math.random()*2-1;
+    function noise(at,len,f0,f1,v){var s=c.createBufferSource(),f=c.createBiquadFilter(),g=c.createGain();s.buffer=b;f.type='bandpass';f.Q.value=1.1;f.frequency.setValueAtTime(f0,at);f.frequency.exponentialRampToValueAtTime(f1,at+len);g.gain.setValueAtTime(.0001,at);g.gain.linearRampToValueAtTime(v,at+len*.3);g.gain.exponentialRampToValueAtTime(.0001,at+len);s.connect(f);f.connect(g);g.connect(out);s.start(at);s.stop(at+len+.02);}
+    function tone(at,len,f0,f1,v,type){var o=c.createOscillator(),g=c.createGain();o.type=type;o.frequency.setValueAtTime(f0,at);o.frequency.exponentialRampToValueAtTime(f1,at+len);g.gain.setValueAtTime(v,at);g.gain.exponentialRampToValueAtTime(.0001,at+len);o.connect(g);g.connect(out);o.start(at);o.stop(at+len+.02);}
+    if(kind==='hit'){noise(t+.04,.2,500,2600,.35);noise(hit,.13,2400,500,.55);tone(hit,.16,260,85,.5,'triangle');tone(hit+.02,.22,1320,1980,.1,'sine');}
+    else{noise(hit,.16,900,250,.4);tone(hit,.2,170,70,.4,'triangle');}
+    setTimeout(function(){try{out.disconnect();}catch(e){}},1200);
+  }catch(e){}
+}
+function watch(b){
+  if(!b||b.__jwcWatch)return;b.__jwcWatch=true;var was='';
+  new MutationObserver(function(){var c=b.classList,k=c.contains('jw71-hit')?'hit':c.contains('jw71-miss')?'miss':'';if(k===was)return;was=k;if(k)hitSound(k);}).observe(b,{attributes:true,attributeFilter:['class']});
 }
 function scan(root){
   if(root.nodeType!==1)return;
