@@ -1,5 +1,6 @@
 /* V236.58 이야기 《새벽별 등불과 여덟 번째 노래》 (독립 스크립트, 게임 규칙은 건드리지 않음)
    - 첫 시작 그림책 5장: 탐험가로 들어올 때 탐험가마다 한 번.
+   - 2장 달빛 호수: 1장을 다 보고 달빛 호수(지역 1)에 들어서면 같은 방식(정답 5·10, 호수 보스). 2장 정답 10 뒤 꼬미가 가끔 "퐁!" 불꽃.
    - 1장 초록빛 숲: 첫 그림책 뒤 정답 수·보스 기록을 보고 장면을 띄움(문제를 푼 직후에만).
        s1 첫 답 · s2 정답 5 · s3 정답 10(꼬미 탄생) · s4 숲 보스 도전 시작 또는 정답 30 · s5 숲 보스를 이겼거나(숲을 지났고 정답 40)
    - 꼬미가 태어난 뒤: 정답이면 꼬미가 반짝이를 "냠!", 틀리면 "뿌…".
@@ -38,9 +39,33 @@ var BOOKS={
   {img:'c1/7',w:'고목 수호자',t:'고맙구나, 작은 탐험가야. 네 빛 덕분에 아이들이 다 보이는구나.'},
   {img:'c1/7',t:'새벽별 등불에 첫 번째 초록 빛이 켜졌어요!'},
   {img:'c1/8',w:'꼬미',t:'뿌?'},
-  {img:'c1/8',t:'그때, 꼬미만 무언가를 보았어요… 다음 이야기는 달빛 호수에서!'}]
+  {img:'c1/8',t:'그때, 꼬미만 무언가를 보았어요… 다음 이야기는 달빛 호수에서!'}],
+ c2s1:[
+  {img:'c2/1',ch:'2장 · 달빛 호수',w:'토리',t:'앗! 물속에도 달이 하나 더 있어!'},
+  {img:'c2/1',w:'호수 거북',t:'영차! 떨어진 달을 건져야 해!'},
+  {img:'c2/1',t:'정답을 맞히면 밤하늘에 별이 하나씩 다시 떠요.'}],
+ c2s2:[
+  {img:'c2/2',t:'영차, 영차… 쑥! 그런데 나온 건 달이 아니라 커다란 수초 뭉치!'},
+  {img:'c2/2',w:'꼬미',t:'뿌! …퉤!'},
+  {img:'c2/2',w:'물방울 정령',t:'별이 몇 개였는지 아무도 기억 못 해요…'},
+  {img:'c2/2',w:'토리',t:'그럼 우리가 하나씩 세어 보자!'}],
+ c2s3:[
+  {img:'c2/3',t:'에… 에취! 퐁!'},
+  {img:'c2/3',w:'토리',t:'꼬미가 불을 뿜었다!'},
+  {img:'c2/3',w:'달빛 가오리',t:'고마워! 해룡님이 호수 가운데에 계셔. 아기 달을 지키신대.'},
+  {img:'c2/3',t:'이제 꼬미가 가끔 작은 불꽃을 퐁! 뿜어요.'}],
+ c2s4:[
+  {img:'c2/4',w:'달빛 해룡',t:'하늘에서 아기 달이 떨어졌어. 내가 지켜 줘야 해.'},
+  {img:'c2/4',w:'토리',t:'어? 저건 물에 비친 거 아닐까?'},
+  {img:'c2/4',t:'별을 하나씩 다시 띄우면 해룡님도 알게 될 거예요!'}],
+ c2s5:[
+  {img:'c2/5',w:'달빛 해룡',t:'하늘에 하나, 물 위에 하나… 아기 달이 아니라 거울이었구나!'},
+  {img:'c2/6',w:'달빛 해룡',t:'고맙다, 작은 탐험가야. 이제 마음 놓고 웃을 수 있겠어.'},
+  {img:'c2/6',t:'새벽별 등불에 두 번째 은빛이 켜졌어요!'},
+  {img:'c2/7',w:'토리',t:'꼬미야, 먹지 마! …「바람이 길을 잃었어요. 도와주세요」?'},
+  {img:'c2/7',t:'다음 이야기는 바람의 협곡에서!'}]
 };
-var WC={'토리':'#5a8ae8','꼬미':'#ef8a2a','아기 용':'#ef8a2a','다온 할머니':'#c0567a','가시 늑대':'#4f9a4a','고목 수호자':'#8a6a3a','새싹들':'#6ab04a'};
+var WC={'토리':'#5a8ae8','꼬미':'#ef8a2a','아기 용':'#ef8a2a','다온 할머니':'#c0567a','가시 늑대':'#4f9a4a','고목 수호자':'#8a6a3a','새싹들':'#6ab04a','호수 거북':'#2f9a8a','물방울 정령':'#3a8ad8','달빛 가오리':'#4a5ab8','달빛 해룡':'#6a6ad0'};
 function pk(){var p='',g='';try{p=player;g=grade}catch(e){}return p?encodeURIComponent(p)+'_'+encodeURIComponent(g):''}
 function jget(k){try{return JSON.parse(localStorage.getItem(k)||'null')}catch(e){return null}}
 function st(){var k=pk();if(!k)return null;var s=jget('jw_story_v1_'+k);if(!s||typeof s!=='object'){s={seen:{}};try{if(localStorage.getItem('jw_story_intro_v1_'+k))s.seen.intro=1}catch(e){}}if(!s.seen)s.seen={};return s}
@@ -108,11 +133,13 @@ function show(id){if(!BOOKS[id])return;if(root){if(queue.indexOf(id)<0&&curId!==
 
 /* ── 꼬미: 정답이면 냠, 틀리면 뿌… ── */
 var kT=0;
-function komi(ok){addCss();var k=D.getElementById('jwKomi');if(!k){k=D.createElement('div');k.id='jwKomi';k.innerHTML='<img alt=""><b></b>';D.body.appendChild(k)}
-  k.querySelector('img').src=BASE+'story/c1/'+(ok?'k_eat':'k_sad')+'.webp';k.querySelector('b').textContent=ok?'냠!':'뿌…';
+function komi(ok,puff){addCss();var k=D.getElementById('jwKomi');if(!k){k=D.createElement('div');k.id='jwKomi';k.innerHTML='<img alt=""><b></b>';D.body.appendChild(k)}
+  k.querySelector('img').src=BASE+'story/'+(puff?'c2/k_puff':ok?'c1/k_eat':'c1/k_sad')+'.webp';k.querySelector('b').textContent=puff?'퐁!':ok?'냠!':'뿌…';
   k.className='';void k.offsetWidth;k.className=ok?'eat':'sad';clearTimeout(kT);kT=setTimeout(function(){k.className=''},1700)}
 
 /* ── 1장 진행: 문제를 푼 직후에만 확인 ── */
+/* 장마다: 지역 r에 들어서고(앞 장을 다 본 뒤) 시작. b=시작할 때 정답 수, rd/w=그 지역 보스 도전 표시와 그때 승리 수 */
+var CH=[{p:'c1',r:0,b:'base',rd:'raid0',w:'winsAt'},{p:'c2',r:1,b:'base2',rd:'raid1',w:'winsAt1',need:'c1s5'}];
 var last=null;
 function tick(){var k=pk();if(!k){last=null;return}
   var s=st();if(!s||!s.seen.intro)return;
@@ -120,17 +147,20 @@ function tick(){var k=pk();if(!k){last=null;return}
   if(!last||last.k!==k){last={k:k,n:g.n,c:g.c};if(s.base==null){s.base=g.c;s.reg0=Number(b.region)||0;save(s)}return}
   if(g.n<=last.n){last.n=g.n;last.c=g.c;return}
   var ok=g.c>last.c;last.n=g.n;last.c=g.c;
-  if(s.base==null){s.base=g.c-(ok?1:0);s.reg0=Number(b.region)||0}
-  var n=g.c-s.base,raid=b.raid&&typeof b.raid==='object'?b.raid:null,wins=Number(b.wins)||0,region=Number(b.region)||0;
-  if(raid&&raid.region===0&&!s.raid0){s.raid0=1;s.winsAt=wins}
-  var beat=s.raid0&&!raid&&wins>(s.winsAt||0);
-  if(s.seen.c1s3)komi(ok);
-  var want=[];
-  if(!s.seen.c1s1)want.push('c1s1');
-  if(n>=5&&!s.seen.c1s2)want.push('c1s2');
-  if(n>=10&&!s.seen.c1s3)want.push('c1s3');
-  if((s.raid0||n>=30)&&!s.seen.c1s4)want.push('c1s4');
-  if((beat||(region>=1&&n>=40))&&s.seen.c1s3&&!s.seen.c1s5){if(!s.seen.c1s4&&want.indexOf('c1s4')<0)want.push('c1s4');want.push('c1s5')}
+  var raid=b.raid&&typeof b.raid==='object'?b.raid:null,wins=Number(b.wins)||0,region=Number(b.region)||0,want=[];
+  if(s.seen.c1s3)komi(ok,ok&&s.seen.c2s3&&Math.random()<.4);
+  CH.forEach(function(h){
+    if(h.need&&!s.seen[h.need])return;if(region<h.r)return;
+    if(s[h.b]==null)s[h.b]=g.c-(ok?1:0);
+    var n=g.c-s[h.b],P=h.p+'s';
+    if(raid&&raid.region===h.r&&!s[h.rd]){s[h.rd]=1;s[h.w]=wins}
+    var beat=s[h.rd]&&!raid&&wins>(s[h.w]||0);
+    if(!s.seen[P+1])want.push(P+1);
+    if(n>=5&&!s.seen[P+2])want.push(P+2);
+    if(n>=10&&!s.seen[P+3])want.push(P+3);
+    if((s[h.rd]||n>=30)&&!s.seen[P+4])want.push(P+4);
+    if((beat||(region>h.r&&n>=40))&&s.seen[P+3]&&!s.seen[P+5]){if(!s.seen[P+4]&&want.indexOf(P+4)<0)want.push(P+4);want.push(P+5)}
+  });
   save(s);
   if(want.length)setTimeout(function(){want.forEach(function(id){show(id)})},s.seen.c1s3?1700:1300)}
 setInterval(function(){try{if(!root)tick()}catch(e){}},700);
