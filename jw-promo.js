@@ -1,12 +1,12 @@
 /* V236.62 진급 선물 상자 (독립 스크립트, 게임 규칙·보상은 건드리지 않음)
-   선물(천상+메카닉) 조건: ① 게임 안 진급(학습 기록의 "🎓 진급하기") 한 번 이상 ② 푼 문제 10,000개 이상 ③ 정답률 70% 이상.
+   선물(천상+메카닉) 조건: ① 게임 안 진급(학습 기록의 "🎓 진급하기": 다음 학년 100문제 95%·과목별 90%) 한 번 이상 ② 푼 문제 10,000개 이상.
      그냥 "학년 변경"만 한 경우는 ①이 되지 않음(진급 기록 studyProgressV5.earned는 진급하기에서만 쌓임).
-   홈 오른쪽 아래 🎁 버튼(푼 문제 2,000개부터 보임) → 조건과 진행 막대. 세 조건을 다 채운 날을 기록해 둠(시상식은 천상·메카닉을 넣을 때 연결).
+   홈 오른쪽 아래 🎁 버튼(푼 문제 2,000개부터 보임) → 조건과 진행 막대. 두 조건을 다 채운 날을 기록해 둠(시상식은 천상·메카닉을 넣을 때 연결).
    읽는 곳: little_lab_growth_v1_(earned·correctCount), little_lab_extra_v2_<탐험가>_<학년>.studyProgressV5.earned — 읽기만 함.
    저장: jw_promo_v1_<탐험가>_<학년>(학년 변경 때 따라가지 않으므로 탐험가 이름 기준 jw_promo_v1_<탐험가>도 같이 씀). 끄기: ?promo=0 */
 (function(){'use strict';
 if(window.JWPromo||/[?&]promo=0\b/.test(location.search))return;
-var D=document,W=window,GOAL=10000,RATE=.7,SHOW=2000;
+var D=document,W=window,GOAL=10000,SHOW=2000;
 var BASE=(function(){var s=D.currentScript&&D.currentScript.src;return s?s.replace(/[^\/]*$/,''):'./'})();
 function who(){var p='',g='';try{p=player;g=grade}catch(e){}return {p:p,g:g}}
 function jget(k){try{return JSON.parse(localStorage.getItem(k)||'null')}catch(e){return null}}
@@ -36,21 +36,19 @@ var CSS='#jwpBtn{position:fixed;right:max(18px,2vw);bottom:64px;z-index:21474820
 function addCss(){if(!D.getElementById('jwpCss')){var s=D.createElement('style');s.id='jwpCss';s.textContent=CSS;D.head.appendChild(s)}}
 function say(t){try{var ss=W.speechSynthesis;if(!ss)return;ss.cancel();var u=new SpeechSynthesisUtterance(t);u.lang='ko-KR';u.rate=.98;ss.speak(u)}catch(e){}}
 function close(){var p=D.getElementById('jwpPanel');if(p)p.remove();try{W.speechSynthesis&&W.speechSynthesis.cancel()}catch(e){}}
-function state(i){var a=i.promoted,b=i.n>=GOAL,c=i.rate>=RATE;return {a:a,b:b,c:c,all:a&&b&&c}}
+function state(i){var a=i.promoted,b=i.n>=GOAL;return {a:a,b:b,all:a&&b}}
 function show(){var i=info();if(!i)return;var q=state(i),s=st()||{};close();addCss();
   function row(ok,ic,label,sub,pct,nt){return '<div class="jp-c'+(ok?' jp-ok':'')+'"><span class="jp-i">'+(ok?'✅':ic)+'</span><span class="jp-l">'+label+(sub?'<small>'+sub+'</small>':'')+'</span>'+(pct!=null?'<span class="jp-bar"><b style="width:'+pct+'%"></b></span>':'')+'<span class="jp-n">'+nt+'</span></div>'}
   var msg,voice;
   if(q.all){msg='🎉 모든 조건을 채웠어요! 진급 시상식이 곧 열려요.';voice='모든 조건을 채웠어요! 진급 시상식이 곧 열려요.'}
   else if(q.a&&!q.b){msg='🎓 진급 축하해요! 문제를 '+fmt(GOAL-i.n)+'개 더 풀면 선물 상자가 열려요.';voice='진급 축하해요! 문제를 '+(GOAL-i.n)+'개 더 풀면 선물 상자가 열려요.'}
   else if(!q.b){msg='문제를 '+fmt(GOAL-i.n)+'개 더 풀고, 진급하면 열려요!';voice='문제를 '+(GOAL-i.n)+'개 더 풀고, 진급하면 열려요!'}
-  else if(!q.c){msg='거의 다 왔어요! 정답률을 70%까지 올리면 열려요. 천천히 꼼꼼하게!';voice=msg}
   else {msg='거의 다 왔어요! 학습 기록에서 진급 조건을 채우고 진급하면 열려요.';voice=msg}
   var p=D.createElement('div');p.id='jwpPanel';
   p.innerHTML='<div class="jp-card"><button class="jp-x" aria-label="닫기">✕</button><h2>🎁 진급 선물 상자</h2><div class="jp-box">'+(q.all?'🎁':'🎁')+'</div>'+
    '<div class="jp-hint">✨ 하늘빛 날개 장비와 🤖 로봇 장비가 들어 있어요!<br>열심히 공부해서 진급한 탐험가만 열 수 있어요.</div>'+
    row(q.b,'📚','문제 10,000개 풀기','',Math.min(100,Math.round(i.n/GOAL*100)),fmt(Math.min(i.n,GOAL))+' / '+fmt(GOAL))+
-   row(q.c,'⭐','정답률 70% 이상','찍지 않고 꼼꼼하게!',null,i.n?Math.round(i.rate*100)+'%':'-')+
-   row(q.a,'🎓','게임 안에서 진급하기','학습 기록에서 진급 조건을 채우고 「진급하기」',null,q.a?(i.title||'진급 완료'):'아직')+
+   row(q.a,'🎓','게임 안에서 진급하기','학습 기록의 진급 시험(정답률 95%)을 통과하고 「진급하기」',null,q.a?(i.title||'진급 완료'):'아직')+
    '<div class="jp-msg">'+msg+'</div><button class="jp-bt" data-close>좋아!</button></div>';
   p.addEventListener('click',function(e){e.stopPropagation();if(e.target===p||e.target.closest('.jp-x')||e.target.closest('[data-close]'))close()});
   D.body.appendChild(p);say('진급 선물 상자. '+voice)}
