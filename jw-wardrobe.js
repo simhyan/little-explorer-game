@@ -15,7 +15,7 @@ var COL={pink:['분홍','#ff9cc6',335,.82,.74],sky:['하늘','#6cc7f5',200,.8,.6
 var FREE=['pink','sky'],PER=30;
 var GROUP={outfit:'outfit',neck:'outfit',wrist:'outfit',gloves:'outfit',head:'head',back:'back',boots:'boots',weapon:'weapon'};
 /* 반짝이 효과: 구름 탑 수호자 선물. [이름, 그림, 떨어짐(1)/떠오름(-1)/반짝(0)] */
-var FX={petal:['꽃잎','🌸',1],bubble:['물방울','🫧',-1],wind:['바람잎','🍃',1],gem:['보석빛','💎',0],snow:['눈송이','❄️',1],star:['별가루','⭐',0],heart:['두근두근 하트','💗',-1]};
+var FX={petal:['꽃잎','🌸',1],bubble:['물방울','🫧',-1],wind:['바람잎','🍃',1],gem:['보석빛','💎',0],snow:['눈송이','❄️',1],star:['별가루','⭐',0],heart:['두근두근 하트','💗',-1],bolt:['번개','⚡',0],moon:['달빛','🌙',1],planet:['행성','🪐',-1]};
 function fxHtml(id){var f=FX[id],h='';if(!f)return '';for(var i=0;i<14;i++){var L=i%2,x=L?395+(i*37)%75:10+(i*41)%75,y=f[2]?(f[2]>0?-20:660):40+(i*83)%560,d=(3.4+i%5*.5).toFixed(1),z=20+i%3*8;
     h+='<text x="'+x+'" y="'+y+'" font-size="'+z+'" style="animation:jwFx'+(f[2]>0?'D':f[2]<0?'U':'T')+' '+d+'s '+(f[2]?'linear':'ease-in-out')+' -'+(i*.77).toFixed(2)+'s infinite;transform-box:fill-box;transform-origin:center">'+f[1]+'</text>'}
   return '<style>@keyframes jwFxD{0%{transform:translate(0,0) rotate(0);opacity:0}12%,85%{opacity:.95}100%{transform:translate(14px,660px) rotate(200deg);opacity:0}}@keyframes jwFxU{0%{transform:translate(0,0);opacity:0}12%,80%{opacity:.95}100%{transform:translate(12px,-640px);opacity:0}}@keyframes jwFxT{0%,100%{transform:scale(.3);opacity:.1}50%{transform:scale(1.15);opacity:1}}</style><svg class="jw-fx" viewBox="0 0 480 640" aria-hidden="true" style="position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible">'+h+'</svg>'}

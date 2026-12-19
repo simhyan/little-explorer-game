@@ -1,38 +1,70 @@
-/* V236.64 구름 탑 (독립 스크립트: 문제·재료·장비 규칙은 건드리지 않음)
-   - 정답 15개마다 도전권 1장(처음 2장 선물). 도전권이 있으면 캐릭터가 저절로 싸우며 오름(한 장에 최대 3층).
-   - 지는 일 없음: 못 이긴 몬스터의 남은 체력은 다음 도전 때 그대로. 도전 도중 꺼도 남은 공격부터 이어짐.
-   - 모험력 = 게임의 공격 세기 계산(power)과 같은 식: 8 + 장비마다 (2+등급×2+강화×2) + 동행 펫(3+펫등급+단계×2). 옷장 겉모습은 상관없음.
-   - 56층 = 일곱 고장 × 8층. 4층째 물감 방울, 8층째(수호자) 반짝이 효과 → 내 옷장(jw-wardrobe.js)으로.
+/* V236.66 구름 탑 (독립 스크립트)
+   - 정답 15개마다 탑승권 1장(처음 2장 선물). 탑승권 1장 = 새 층 도전(최대 3층) 또는 가 본 층에서 사냥(몬스터 5마리, 아이템 확정).
+   - 10층마다 구역: 땅·불·물·바람·얼음·보석·빛·번개·달밤·별(1~100층). 101층부터 같은 구역을 ★를 달고 끝없이 되풀이.
+   - 지는 일 없음: 못 이긴 몬스터의 남은 체력은 다음 도전 때 그대로. 도중에 꺼도 남은 만큼 이어짐.
+   - 모험력 = 게임의 공격 세기 계산(power)과 같은 식: 8 + 장비마다 (2+등급×2+강화×2) + 동행 펫(3+펫등급+단계×2).
+   - 사냥 아이템은 게임의 공식 저장 함수 LabGearBridge.loadCraft/saveCraft로만 넣음(재료·도안 조각·강화 조각·상자). 하루 1,000문제 제한을 같이 지킴.
    읽기: little_lab_growth_v1_(correctCount), LabGearBridge.load(), 펫 기록. 저장: little_lab_tower_v1_<탐험가>(백업에 들어감). 끄기: ?tower=0 */
 (function(W){'use strict';
 if(W.JWTower||/[?&]tower=0\b/.test(location.search))return;
-var D=document,PER=15,HITS=12,MAXUP=3,TOP=56,SLOTS=['weapon','gloves','wrist','head','outfit','neck','boots','back'];
+var D=document,PER=15,HITS=12,MAXUP=3,KILLS=5,SLOTS=['weapon','gloves','wrist','head','outfit','neck','boots','back'];
 var BASE=(function(){var s=D.currentScript&&D.currentScript.src;return s?s.replace(/[^\/]*$/,''):'./'})();
-var FX=['petal','bubble','wind','gem','snow','star','heart'],FXN=['꽃잎','물방울','바람잎','보석빛','눈송이','별가루','두근두근 하트'];
-var TINT=['#8fe39a55','#8fb4ff66','#9fe9ff44','#c79bff66','#ffffff66','#ffe08a55','#ffb07a55'];
+/* 구역: 이름, 그림, 빛깔, 몬스터[그림, 이름, 색 바꾸기], 수호자, 나오는 재료(자주·가끔), 도안 조각 등급, 반짝이 */
+var Z=[
+ {n:'땅',i:'🌱',c:'#7fcf6a',m:[['0_0'],['0_2'],['2_1']],b:['0_3'],t:['wood','cloth'],r:1,x:'petal'},
+ {n:'불',i:'🔥',c:'#ff7a3c',m:[['6_0'],['6_2'],['6_1']],b:['6_3'],t:['ore','gold'],r:1,x:'heart'},
+ {n:'물',i:'💧',c:'#4ab4ff',m:[['1_0'],['1_2'],['1_1']],b:['1_3'],t:['cloth','crystal'],r:2,x:'bubble'},
+ {n:'바람',i:'🍃',c:'#7fe6c4',m:[['2_0'],['2_2'],['0_1','산들바람 정령','hue-rotate(55deg)']],b:['2_3'],t:['feather','wood'],r:2,x:'wind'},
+ {n:'얼음',i:'❄️',c:'#a6e4ff',m:[['4_0'],['4_2'],['4_1']],b:['4_3'],t:['crystal','cloth'],r:3,x:'snow'},
+ {n:'보석',i:'💎',c:'#d07bff',m:[['3_0'],['3_2'],['3_1']],b:['3_3'],t:['crystal','ore'],r:3,x:'gem'},
+ {n:'빛',i:'☀️',c:'#ffd65a',m:[['5_0'],['5_1'],['5_2']],b:['5_3'],t:['gold','feather'],r:4,x:'star'},
+ {n:'번개',i:'⚡',c:'#ffe23c',m:[['6_0','번개 정령','hue-rotate(28deg) saturate(1.3) brightness(1.25)'],['2_2','천둥 매','hue-rotate(150deg) saturate(1.5)'],['3_1','번개 골렘','hue-rotate(-65deg) saturate(1.5) brightness(1.1)']],b:['2_3','천둥 그리핀','hue-rotate(155deg) saturate(1.5)'],t:['ore','gold'],r:4,x:'bolt'},
+ {n:'달밤',i:'🌙',c:'#9aa8ff',m:[['3_2','달밤 박쥐','hue-rotate(-50deg) saturate(.9)'],['4_2','달그림자 여우','hue-rotate(45deg) brightness(.82)'],['5_2','달빛 가고일','hue-rotate(95deg) brightness(.9)']],b:['6_3','달빛 용왕','hue-rotate(215deg) saturate(.85)'],t:['feather','crystal'],r:5,x:'moon'},
+ {n:'별',i:'⭐',c:'#ff9ee6',m:[['1_0','별똥별 정령','hue-rotate(110deg) brightness(1.15)'],['1_2','은하 가오리','hue-rotate(28deg) saturate(1.1) brightness(1.2)'],['5_1','별의 기사','hue-rotate(240deg) saturate(1.1) brightness(1.1)']],b:['5_3','별의 왕','hue-rotate(250deg) saturate(1.15)'],t:['gold','crystal'],r:5,x:'planet'}];
+var FXN={petal:'꽃잎',heart:'두근두근 하트',bubble:'물방울',wind:'바람잎',snow:'눈송이',gem:'보석빛',star:'별가루',bolt:'번개',moon:'달빛',planet:'행성'};
+var IT={wood:['🪵','마법 나무'],cloth:['🧵','별빛 천'],ore:['⛏️','은빛 광석'],crystal:['💎','마력 수정'],feather:['🪶','달빛 깃털'],gold:['🌟','황금 조각'],f0:['📄','일반 도안 조각'],f1:['📗','고급 도안 조각'],f2:['📘','희귀 도안 조각'],f3:['📓','영웅 도안 조각'],f4:['📒','전설 도안 조각'],f5:['📕','신화 도안 조각'],enh:['📜','강화 조각'],chest:['🎁','보물상자']};
+Z.forEach(function(z,i){IT['e'+i]=['<img class="tw-ei" alt="" src="'+BASE+'forge/ess'+i+'.webp?v=1">',z.n+'의 정수']});
+function FG(){return W.JWForge||null}
 function who(){var p='',g='';try{p=player;g=grade}catch(e){}return {p:p||'',g:g||''}}
 function jget(k){try{return JSON.parse(localStorage.getItem(k)||'null')}catch(e){return null}}
 function num(v){v=Number(v);return isFinite(v)&&v>0?Math.floor(v):0}
 function correct(){var w=who();return num((jget('little_lab_growth_v1_'+encodeURIComponent(w.p)+'_'+encodeURIComponent(w.g))||{}).correctCount)}
 var mk='',mem=null;
 function st(){var p=who().p;if(!p)return null;var k='little_lab_tower_v1_'+encodeURIComponent(p);if(k===mk&&mem)return mem;var s=jget(k);s=s&&typeof s==='object'?s:{};
-  s.got=num(s.got);s.used=num(s.used);s.floor=Math.min(TOP,num(s.floor));if(!(s.hp>0&&s.hp<=hpOf(s.floor+1)))s.hp=null;mk=k;mem=s;return s}
+  s.got=num(s.got);s.used=num(s.used);s.floor=num(s.floor);if(!(s.hp>0&&s.hp<=hpOf(s.floor+1)))s.hp=null;if(!(s.h&&s.h.n>0&&s.h.n<=KILLS&&s.h.f>0&&s.h.f<=s.floor))s.h=null;else if(!s.h.bag||typeof s.h.bag!=='object')s.h.bag={};mk=k;mem=s;return s}
 function save(){if(mem)try{localStorage.setItem(mk,JSON.stringify(mem))}catch(e){}}
-function count(){var s=st();if(!s)return;var n=correct();if(s.last===undefined){s.last=n;save()}else if(n!==s.last){if(n>s.last)s.got+=n-s.last;s.last=n;save()}}
+function count(){var s=st();if(!s)return;if(!s.z10&&W.JWWardrobe){/* 8층 구역이던 때의 기록: 이미 지난 10층 수호자 선물을 챙겨 줌 */for(var i=10;i<=s.floor&&i<=100;i+=10)W.JWWardrobe.giveFx(Z[i/10-1].x);s.z10=1;save()}var n=correct();if(s.last===undefined){s.last=n;save()}else if(n!==s.last){if(n>s.last)s.got+=n-s.last;s.last=n;save()}}
 function tickets(){var s=st();return s?Math.max(0,2+Math.floor(s.got/PER)-s.used):0}
 function left(){var s=st();return s?PER-s.got%PER:PER}
-/* 층 f(1~56) */
-function hpOf(f){return Math.round(40*Math.pow(1.1,Math.max(1,f)-1))}
-function zone(f){return Math.min(6,Math.floor((f-1)/8))}
-function mon(f){var i=(f-1)%8,m=i===7?3:i%3;return zone(f)+'_'+m}
-function art(f){var A=W.JW71Assets;return A&&A.monsters[mon(f)]||{}}
-function mname(f){var A=W.JW71Assets,k=mon(f).split('_');try{return A.regions[+k[0]].names[+k[1]]}catch(e){return '몬스터'}}
-function zname(z){try{return W.JW71Assets.regions[z].name}catch(e){return ''}}
-function reward(f){return f%8===0?'fx':f%4===0&&!(W.JWWardrobe&&W.JWWardrobe.full()&&f>st().floor)?'paint':''}
+/* 층 f: 56층까지는 10%씩, 100층까지 2%씩 세지고 그 뒤로는 그대로(많이 푼 아이가 막히지 않게) */
+function hpOf(f){f=Math.max(1,f);return Math.round(40*Math.pow(1.1,Math.min(f,56)-1)*Math.pow(1.02,Math.max(0,Math.min(f,100)-56)))}
+function zi(f){return Math.floor((f-1)%100/10)}function zone(f){return Z[zi(f)]}function lap(f){return Math.floor((f-1)/100)}
+function isBoss(f){return f%10===0}
+function mdef(f){var z=zone(f);return isBoss(f)?z.b:z.m[((f-1)%10)%z.m.length]}
+function pic(d){var A=W.JW71Assets;return A&&A.monsters[d[0]]||{}}
+function nm(d){if(d[1])return d[1];var k=d[0].split('_');try{return W.JW71Assets.regions[+k[0]].names[+k[1]]}catch(e){return '몬스터'}}
+function mname(f){return nm(mdef(f))}
+function zname(f){return zone(f).n+'의 구역'+(lap(f)?' ★'+lap(f):'')}
+function mimg(d){return '<img alt="" src="'+(pic(d).idle||'')+'"'+(d[2]?' style="--mf:'+d[2]+'"':'')+'>'}
+function zbg(f){return 'url('+BASE+'tower/z'+zi(f)+'.webp?v=1)'}
+function reward(f){return isBoss(f)?'boss':f%10===5?'half':''}
+/* ── 아이템 넣기: 게임의 공식 저장 함수만 씀 ── */
+function okSave(){try{return !W.JW92Writer||JW92Writer.check()}catch(e){return false}}
+function okDay(){try{return JQDailyRewardLimit.eligible()}catch(e){return true}}
+function credit(l){if(!okSave())throw Error('저장 잠금');var B=W.LabGearBridge,c=B.loadCraft();c.materials=Object.assign({},c.materials);c.fragments=c.fragments.slice();
+  var es=[];Object.keys(l).forEach(function(k){var n=num(l[k]);if(/^e\d$/.test(k))es.push([+k[1],n]);else if(k==='enh')c.enhanceFragments+=n;else if(k==='chest')c.chests+=n;else if(/^f\d$/.test(k))c.fragments[+k[1]]+=n;else c.materials[k]=num(c.materials[k])+n});B.saveCraft(c);es.forEach(function(e){if(FG())FG().addEss(e[0],e[1])})}
+/* 도안 조각: 구역 등급부터 아래로, 아직 도안을 다 못 모은 등급을 줌. 다 모았으면 강화 조각, 그것도 아직이면 황금 조각 */
+function frag(r,n){var o={},c;try{c=LabGearBridge.loadCraft();for(;r>=0;r--)if(c.plans.filter(function(id){return String(id).slice(-1)===String(r)}).length<8){o['f'+r]=n;return o}if(LabGearBridge.mythicProgress152().unlocked){o.enh=n;return o}}catch(e){}o.gold=n+1;return o}
+function addTo(b,l){Object.keys(l).forEach(function(k){b[k]=num(b[k])+l[k]});return b}
+function loot(h){var z=zone(h.f),k,o={},s=st();if(h.n>1){k=z.t[Math.random()<.65?0:1];o[k]=k==='wood'||k==='cloth'||k==='ore'?2:1;return o}
+  /* 마지막 대장: 보물 칸이 세 번째면 상자까지 확정 */
+  if(FG())o['e'+zi(h.f)]=(isBoss(h.f)?2:1)+(lap(h.f)?1:0);
+  if(num(s.tr)>=2)return addTo(addTo(o,frag(z.r,isBoss(h.f)?3:2)),{chest:1});return addTo(o,frag(Math.max(0,z.r-1),isBoss(h.f)?2:1))}
+function chips(b){return Object.keys(b).map(function(k){return '<span>'+IT[k][0]+' '+IT[k][1]+' ×'+b[k]+'</span>'}).join('')}
 /* 모험력 */
 function pet(){try{var x=loadExtra().petGrowthV12;if(!x||!PetGrowth.validate(x)||x.equipped===null||x.equipped===undefined)return null;var p=x.pets[x.equipped];if(!p||p.stage<1)return null;var src='';try{src=W.JWRudolph&&JWRudolph.on()?JWRudolph.src:JWPetImages[x.equipped][p.stage]}catch(e){}return {v:3+x.equipped+p.stage*2,src:src}}catch(e){return null}}
 function power(){var g={};try{g=LabGearBridge.load()}catch(e){}var q={};SLOTS.forEach(function(s){var id=(g.eq||{})[s],r=Number(String(id||'').slice(-1));q[s]=id&&isFinite(r)?2+r*2+Math.max(0,Number((g.enhancements||{})[id])||0)*2:0});
-  var p=pet(),o={atk:4+q.weapon+q.gloves+q.wrist,hp:2+q.head+q.outfit+q.neck,spd:2+q.boots+q.back,pet:p?p.v:0};o.all=o.atk+o.hp+o.spd+o.pet;return o}
+  var p=pet(),o={atk:4+q.weapon+q.gloves+q.wrist,hp:2+q.head+q.outfit+q.neck,spd:2+q.boots+q.back,pet:p?p.v:0,acc:FG()?FG().power():0};o.all=o.atk+o.hp+o.spd+o.pet+o.acc;return o}
 /* 소리(게임 소리 설정을 따름) */
 var ac=null;function beep(a,t,v){try{if(typeof muted!=='undefined'&&muted)return;ac=ac||new (W.AudioContext||W.webkitAudioContext)();var n=ac.currentTime;a.forEach(function(f,i){var o=ac.createOscillator(),g=ac.createGain();o.type=t||'triangle';o.frequency.value=f;g.gain.setValueAtTime(v||.08,n+i*.09);g.gain.exponentialRampToValueAtTime(.001,n+i*.09+.16);o.connect(g);g.connect(ac.destination);o.start(n+i*.09);o.stop(n+i*.09+.18)})}catch(e){}}
 var CSS='#jwTow{position:fixed;inset:0;z-index:2147483590;display:flex;background:#9fd4ff;color:#2f2350;font-family:inherit;overflow:hidden;box-sizing:border-box}#jwTow *{box-sizing:border-box}#jwTow button{font:inherit;cursor:pointer;touch-action:manipulation;margin:0}'+
@@ -76,35 +108,49 @@ var CSS='#jwTow{position:fixed;inset:0;z-index:2147483590;display:flex;backgroun
 /* 옆모습 전투 */
 '#jwTow .tw-cv{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:5}#jwTow .tw-s{background-size:400% 100%;background-repeat:no-repeat;background-position:0 0}#jwTow .tw-hero.side{left:26%;width:0;height:54%;z-index:3}#jwTow .tw-hero.side::before{width:30vh;left:-15vh}#jwTow .side .tw-mv{position:relative;width:0;justify-content:flex-start}#jwTow .side .tw-s{position:absolute;bottom:0;left:0;height:100%;aspect-ratio:700/480;transform:translateX(-47%)}#jwTow .tw-mv.act{animation:none!important}#jwTow .tw-gh{position:absolute;z-index:2;opacity:0;pointer-events:none;animation:twGh calc(.25s/var(--sp)) linear}@keyframes twGh{0%{opacity:.5}100%{opacity:0}}#jwTow .side .tw-mv.joy{animation:twJoy calc(.46s/var(--sp)) ease-out}@keyframes twJoy{45%{transform:translateY(-16vh)}}#jwTow .side .tw-mv.guard{animation:twGuard2 calc(.34s/var(--sp))}@keyframes twGuard2{35%{transform:translateX(-4vh) rotate(-4deg)}}#jwTow .tw-num{z-index:7}#jwTow .side~.tw-pet{left:3%}'+
 '#jwTow .tw-cutin{position:absolute;left:0;right:0;top:25%;height:38%;z-index:8;overflow:hidden;pointer-events:none;clip-path:polygon(0 16%,100% 0,100% 84%,0 100%);background:linear-gradient(100deg,#150c3cf2,var(--c2) 55%,#150c3cf2);animation:twCutin calc(.9s/var(--sp)) ease-in-out forwards}#jwTow .tw-cutin::before{content:"";position:absolute;inset:-20%;background:repeating-linear-gradient(98deg,transparent 0 26px,#ffffff3d 27px 30px,transparent 31px 64px);animation:twLines .5s linear infinite}#jwTow .tw-cutin .tw-s{position:absolute;left:-2%;top:-44%;height:235%;aspect-ratio:700/480;animation:twCutS calc(.9s/var(--sp)) ease-out}#jwTow .tw-cutin b{position:absolute;right:8%;top:50%;transform:translateY(-50%) skewX(-10deg);font-size:min(84px,10vw);color:#fff;-webkit-text-stroke:12px #2a0f5e;paint-order:stroke fill}@keyframes twCutin{0%{transform:scaleY(0)}14%,82%{transform:none;opacity:1}100%{transform:scaleY(.1);opacity:0}}@keyframes twCutS{0%{transform:translateX(-34%)}25%{transform:translateX(0)}100%{transform:translateX(5%)}}@keyframes twLines{100%{transform:translateX(-64px)}}'+
-'@media (max-width:760px){#jwTow{flex-direction:column}#jwTow .tw-map{flex:0 0 24vh}#jwTow .tw-side{overflow:auto;padding:12px}#jwTow .tw-fl{grid-template-columns:repeat(4,1fr)}#jwTow .tw-ctl{width:94%}#jwTow .tw-hit{min-width:124px}#jwTow .tw-hero{left:8%;width:40%}#jwTow .tw-mon{right:4%;width:44%}#jwTow .tw-top{top:78px;width:92%}}@media (prefers-reduced-motion:reduce){#jwTow .shake,#jwTow .climb .tw-bg,#jwTow .tw-hit.on{animation:none}}';
+/* 10층 구역 지도 */
+'#jwTow .tw-mon img,#jwTow .tw-f img{filter:var(--mf,brightness(1)) drop-shadow(0 0 6px #cfe0ff66)}#jwTow .tw-f.no img{filter:brightness(0) drop-shadow(0 0 2px #9aa4ff) opacity(.7)}#jwTow .tw-map{flex:0 0 32%;display:flex;flex-direction:column;gap:5px;padding:12px;background-position:50% 30%}#jwTow .tw-map::before{content:"";position:absolute;inset:0;background:#080a24a6}#jwTow .tw-z{position:relative;flex:1;min-height:0;display:flex;align-items:center;gap:10px;padding:0 13px;border-radius:15px;border:2px solid #ffffff2e;border-left:8px solid var(--zc);background:#10122fd9;color:#f4ecd6;font-size:18px!important;font-weight:900;text-align:left;overflow:hidden;white-space:nowrap}#jwTow .tw-z em{font-style:normal;font-size:25px}#jwTow .tw-z small{margin-left:auto;font-size:15px;color:#cfd2f2}#jwTow .tw-z.lock{opacity:.62}#jwTow .tw-z.sel{background:linear-gradient(90deg,#5a3f14,#2a2160);border-color:#ffd566;border-left-color:var(--zc);box-shadow:0 0 16px #ffc24a88;opacity:1}#jwTow .tw-lap{position:relative;display:flex;gap:6px}#jwTow .tw-lap button{flex:1;min-height:44px;border-radius:13px;border:2px solid #d9b15c;background:#1b1d4a;color:#ffe3a0;font-size:16px!important;font-weight:900}'+
+'#jwTow .tw-fl{grid-template-columns:repeat(5,1fr);gap:8px;flex:1 1 auto;min-height:0;max-height:min(400px,42vh);grid-auto-rows:1fr}#jwTow .tw-note{word-break:keep-all}#jwTow .tw-f{height:auto;min-height:0;font-size:16px;padding:3px;border-radius:13px}#jwTow button.tw-f:disabled{cursor:default}#jwTow .tw-f.pick{outline:4px solid #fff;outline-offset:-1px;box-shadow:0 0 20px #ffd566}#jwTow .tw-info{display:flex;flex-direction:column;gap:7px}#jwTow .tw-info .tw-gift{justify-content:flex-start;gap:7px}#jwTow .tw-info .tw-gift span{font-size:16px;padding:5px 11px;border-radius:13px;border-width:2px}#jwTow .tw-tr{display:inline-flex;gap:5px;vertical-align:middle}#jwTow .tw-tr i{width:24px;height:24px;border-radius:50%;border:2px solid #ffd566;background:#14143a;font-style:normal;font-size:13px;line-height:20px;text-align:center}#jwTow .tw-tr i.on{background:#ffd566}#jwTow .tw-start{display:flex;gap:10px;margin-top:auto}#jwTow .tw-start .tw-go{flex:1;margin:0!important;font-size:24px!important}#jwTow .tw-start .tw-now{flex:0 0 auto;width:132px;border-radius:24px;border:2px solid #d9b15c;background:#1b1d4a;color:#ffe3a0;font-size:18px!important;font-weight:900;line-height:1.25}#jwTow .tw-start .tw-now:disabled{opacity:.4}'+
+/* 사냥: 떨어진 아이템 */
+'#jwTow .tw-ei{height:1.3em;width:1.3em;object-fit:contain;vertical-align:-.28em}#jwTow .tw-loot .tw-ei{height:1.5em;width:1.5em;pointer-events:none}#jwTow .tw-fg{margin-left:auto!important;min-height:48px;padding:0 16px;border-radius:16px;border:2px solid #d9b15c;background:#4a2c18;color:#ffe3a0;font-size:18px!important;font-weight:900}'+
+'#jwTow .tw-loot{position:absolute;bottom:17%;z-index:7;width:92px;height:92px;margin-left:-46px!important;padding:0;border:0;background:radial-gradient(circle,#ffe9a0d9,#ffc24a66 45%,transparent 70%);font-size:50px!important;line-height:92px;animation:twDrop calc(.55s/var(--sp)) ease-out}#jwTow .tw-loot small{position:absolute;left:50%;top:-24px;transform:translateX(-50%);font-size:18px;line-height:1.2;font-weight:900;color:#fff;white-space:nowrap;-webkit-text-stroke:5px #2a1450;paint-order:stroke fill}#jwTow .tw-loot.rare{background:radial-gradient(circle,#fff,#ff9ee6cc 35%,#b06bff66 55%,transparent 72%);width:118px;height:118px;margin-left:-59px!important;line-height:118px;font-size:64px!important}#jwTow .tw-loot.get{transition:left calc(.34s/var(--sp)) ease-in,bottom calc(.34s/var(--sp)) ease-in,transform calc(.34s/var(--sp));left:70px!important;bottom:78%;transform:scale(.35);pointer-events:none}@keyframes twDrop{0%{transform:translateY(-190px) scale(.4) rotate(-40deg)}55%{transform:translateY(0)}72%{transform:translateY(-34px)}100%{transform:none}}#jwTow .tw-bag{position:absolute;left:16px;top:110px;z-index:4;display:flex;flex-wrap:wrap;gap:5px;width:170px;font-size:17px;font-weight:900;color:#fff}#jwTow .tw-bag:empty{display:none}#jwTow .tw-bag span{background:#0d0f2bd9;border:2px solid #d9b15c;border-radius:12px;padding:3px 8px}#jwTow .tw-ctl{width:min(780px,90%);gap:10px}#jwTow .tw-sp{flex:0 0 78px;line-height:1.15}@keyframes twFetch{45%{transform:translateX(300%) translateY(-12%)}}#jwTow .tw-mv.fetch{animation:twFetch calc(.6s/var(--sp)) ease-in-out}'+
+'@media (max-width:760px){#jwTow{flex-direction:column}#jwTow .tw-map{flex:0 0 auto;flex-direction:row;overflow-x:auto}#jwTow .tw-z{flex:0 0 auto;min-height:56px}#jwTow .tw-side{overflow:auto;padding:12px}#jwTow .tw-ctl{width:97%}#jwTow .tw-hit{min-width:124px}#jwTow .tw-hero{left:8%;width:40%}#jwTow .tw-mon{right:4%;width:44%}#jwTow .tw-top{top:78px;width:92%}}@media (prefers-reduced-motion:reduce){#jwTow .shake,#jwTow .climb .tw-bg,#jwTow .tw-hit.on{animation:none}}';
 var BTN='.jwTowBtn{display:flex;align-items:stretch;width:100%;margin-top:10px;height:clamp(84px,19vh,158px);padding:0;overflow:hidden;grid-column:1/-1;border-radius:20px;border:2px solid #d9b15c;background:linear-gradient(90deg,#0b0d2ad9 25%,#0b0d2a33 60%),url('+BASE+'tower/bg.webp?v=2) center 72%/cover;color:#fff;font:inherit;text-align:left;cursor:pointer}.jwTowBtn .t{flex:0 0 auto;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;gap:5px;padding:6px 4px 6px 16px}.jwTowBtn b{font-size:21px}.jwTowBtn small{font-size:14px;opacity:.95}.jwTowBtn .n{background:#ffd561;color:#4a2500;border-radius:14px;padding:5px 12px;font-weight:900;font-size:16px;white-space:nowrap}'+
-'.jwTowBtn .sc{position:relative;flex:1;min-width:0;pointer-events:none}.jwTowBtn .h,.jwTowBtn .m,.jwTowBtn .p{position:absolute;bottom:5%;display:flex;align-items:flex-end;justify-content:center}.jwTowBtn .h{left:14%;height:88%;width:36%}.jwTowBtn .h .tw-in{height:100%;display:flex;justify-content:center}.jwTowBtn .h .tw-flip{transform:scaleX(-1)}.jwTowBtn .h .tw-s{position:absolute;bottom:0;left:30%;height:100%;aspect-ratio:700/480;transform:translateX(-47%);background-size:400% 100%;background-repeat:no-repeat}.jwTowBtn .on .tw-s{animation:jtP 1.7s step-end infinite}@keyframes jtP{0%{background-position:0 0}54%{background-position:33.3333% 0}70%{background-position:66.6667% 0}88%{background-position:0 0}}.jwTowBtn .h .tw-in>img{height:100%;border-width:2px!important;border-radius:10px!important}.jwTowBtn .m{right:3%;height:80%;width:40%}.jwTowBtn .m img,.jwTowBtn .p img{max-width:100%;max-height:100%;height:100%;object-fit:contain;object-position:50% 100%}.jwTowBtn .p{left:0;height:40%;width:20%}.jwTowBtn .m i{position:absolute;right:8%;top:0;font-style:normal;font-size:22px}.jwTowBtn .jw-chibi-stack,.jwTowBtn .jw-kchibi-stack{animation:none!important}'+
+'.jwTowBtn .sc{position:relative;flex:1;min-width:0;pointer-events:none}.jwTowBtn .h,.jwTowBtn .m,.jwTowBtn .p{position:absolute;bottom:5%;display:flex;align-items:flex-end;justify-content:center}.jwTowBtn .h{left:14%;height:88%;width:36%}.jwTowBtn .h .tw-in{height:100%;display:flex;justify-content:center}.jwTowBtn .h .tw-flip{transform:scaleX(-1)}.jwTowBtn .h .tw-s{position:absolute;bottom:0;left:30%;height:100%;aspect-ratio:700/480;transform:translateX(-47%);background-size:400% 100%;background-repeat:no-repeat}.jwTowBtn .on .tw-s{animation:jtP 1.7s step-end infinite}@keyframes jtP{0%{background-position:0 0}54%{background-position:33.3333% 0}70%{background-position:66.6667% 0}88%{background-position:0 0}}.jwTowBtn .h .tw-in>img{height:100%;border-width:2px!important;border-radius:10px!important}.jwTowBtn .m{right:3%;height:80%;width:40%}.jwTowBtn .m img,.jwTowBtn .p img{max-width:100%;max-height:100%;height:100%;object-fit:contain;object-position:50% 100%}.jwTowBtn .p{left:0;height:40%;width:20%}.jwTowBtn .m img{filter:var(--mf,brightness(1))}.jwTowBtn .m i{position:absolute;right:8%;top:0;font-style:normal;font-size:22px}.jwTowBtn .jw-chibi-stack,.jwTowBtn .jw-kchibi-stack{animation:none!important}'+
 '.jwTowBtn .on .h{animation:jtH 1.7s ease-in-out infinite}.jwTowBtn .on .p{animation:jtH 1.7s .35s ease-in-out infinite}.jwTowBtn .on .m{animation:jtM 1.7s ease-in-out infinite}@keyframes jtH{0%,55%,100%{transform:none}70%{transform:translateX(-8%)}80%{transform:translateX(38%)}}@keyframes jtM{0%,78%,100%{transform:none;filter:none}84%{transform:translateX(12%) rotate(5deg);filter:brightness(1.9)}92%{transform:translateX(-3%)}}@media (prefers-reduced-motion:reduce){.jwTowBtn .sc *{animation:none!important}}';
 function style(){if(D.getElementById('jwTowCss'))return;var s=D.createElement('style');s.id='jwTowCss';s.textContent=CSS;(D.head||D.documentElement).appendChild(s)}
 function el(){return D.getElementById('jwTow')}
 function shell(){style();var p=el();if(!p){p=D.createElement('div');p.id='jwTow';p.setAttribute('role','dialog');p.setAttribute('aria-modal','true');p.setAttribute('aria-label','구름 탑');D.body.appendChild(p)}return p}
-/* 탑 그림에서 일곱 구역의 높이(아래에서 %) */
-var LV=[14,35,45,55,65,73,82,90];function flagY(n){var z=Math.min(6,Math.floor(n/8));return LV[z]+(LV[z+1]-LV[z])*(n-z*8)/8}
 function motes(){var h='';for(var i=0;i<16;i++)h+='<i style="left:'+(4+i*37%93)+'%;animation-duration:'+(6+i%5*1.4).toFixed(1)+'s;animation-delay:-'+(i*1.3).toFixed(1)+'s;width:'+(4+i%3*2)+'px;height:'+(4+i%3*2)+'px"></i>';return '<div class="tw-mote">'+h+'</div>'}
-function giftName(f){var r=reward(f);return r==='fx'?'✨ '+FXN[zone(f)]+' 반짝이':r==='paint'?'🎨 물감 방울':''}
-function open(){if(!who().p)return;count();var s=st(),p=shell(),pw=power(),f=Math.min(TOP,s.floor+1),z=zone(f),t=tickets(),run=active(s),end=s.floor>=TOP,h='';
-  for(var i=z*8+1;i<=z*8+8;i++){var c=i<=s.floor?'ok':i===f?'now':'no';h+='<div class="tw-f '+c+'"><img alt="" src="'+(art(i).idle||'')+'"><span>'+i+'층</span>'+(i<=s.floor?'<i>✅</i>':reward(i)==='fx'?'<i>🎁</i>':reward(i)==='paint'?'<i>🎨</i>':'')+'</div>'}
-  var g=f;while(g<TOP&&!reward(g))g++;
-  p.innerHTML='<div class="tw-map" style="background-image:url('+BASE+'tower/map.webp?v=2)"><div class="tw-flag" style="bottom:'+flagY(s.floor).toFixed(1)+'%">'+s.floor+'층</div>'+motes()+'</div>'+
-   '<div class="tw-side"><button type="button" class="tw-x" data-a="close" aria-label="닫기">✕</button><h2>☁️ 구름 탑 · '+zname(z)+' 구역</h2>'+
-   '<div class="tw-box tw-pow"><span>모험력</span><b>'+pw.all+'</b><span>⚔️ 힘 '+pw.atk+'</span><span>❤️ 체력 '+pw.hp+'</span><span>💨 빠르기 '+pw.spd+'</span>'+(pw.pet?'<span>🐾 펫 '+pw.pet+'</span>':'')+'</div>'+
-   '<div class="tw-fl">'+h+'</div>'+
-   '<div class="tw-box">'+(end?'<p class="tw-note">🏆 꼭대기에 올랐어요! 구름 탑을 모두 정복한 탐험가예요.</p>':'<p class="tw-note" style="margin-bottom:8px">'+f+'층 '+mname(f)+(s.hp?' · 지난번에 줄여 둔 체력 그대로예요':'')+'</p><div class="tw-bar"><i style="width:'+((s.hp||hpOf(f))/hpOf(f)*100)+'%"></i></div><p class="tw-note" style="margin-top:8px">다음 선물: '+g+'층 '+giftName(g)+'</p>')+'</div>'+
-   (end?'':'<button type="button" class="tw-go" data-a="go"'+(run||t?'':' disabled')+'>'+(run?'이어서 도전하기':t?'도전하기 · 🎫 '+t+'장':'정답 '+left()+'개 더 맞히면 🎫 도전권!')+'</button>')+'</div>';
+function giftName(f){var z=zone(f),r=reward(f);if(r==='boss')return (lap(f)?'📜 강화 조각 3개':'✨ '+FXN[z.x]+' 반짝이')+' + 🎁 보물상자';if(r==='half')return paintOk()?'🎨 물감 방울':IT[z.t[0]][0]+' '+IT[z.t[0]][1]+' 5개';return ''}
+function paintOk(){return !!(W.JWWardrobe&&!W.JWWardrobe.full())}
+function trea(){var n=num(st().tr),h='';for(var i=0;i<3;i++)h+='<i class="'+(i<n?'on':'')+'">'+(i===2?'🎁':'')+'</i>';return '<span class="tw-tr" aria-label="보물 칸 '+n+'/3">'+h+'</span>'}
+var sel=0;
+function open(f){if(!who().p)return;count();var s=st(),p=shell(),pw=power(),top=s.floor+1,t=tickets(),run=active(s),h='',l='',i,c;f=f>0?f:run&&s.h?s.h.f:top;sel=f;var L=lap(f),z0=L*100+zi(f)*10;
+  for(i=9;i>=0;i--){var a=L*100+i*10+1,lock=a>top;l+='<button type="button" class="tw-z'+(lock?' lock':'')+(i===zi(f)?' sel':'')+'" style="--zc:'+Z[i].c+'" data-a="zone" data-f="'+a+'"><em>'+Z[i].i+'</em>'+Z[i].n+'의 구역<small>'+(lock?'🔒 ':s.floor>=a+9?'✅ ':'')+a+'~'+(a+9)+'층</small></button>'}
+  if(top>100)l='<div class="tw-lap">'+(lap(top)>L?'<button type="button" data-a="zone" data-f="'+((L+1)*100+1)+'">▲ '+((L+1)*100+1)+'층부터</button>':'')+(L?'<button type="button" data-a="zone" data-f="'+((L-1)*100+91)+'">▼ '+L*100+'층까지</button>':'')+'</div>'+l;
+  for(i=z0+1;i<=z0+10;i++){c=i<top?'ok':i===top?'now':'no';h+='<button type="button" class="tw-f '+c+(i===f&&i<=top?' pick':'')+'" data-a="pick" data-f="'+i+'"'+(i>top?' disabled':'')+' aria-label="'+i+'층">'+mimg(mdef(i))+'<span>'+i+'층</span>'+(i<top?'<i>✅</i>':reward(i)==='boss'?'<i>👑</i>':reward(i)==='half'?'<i>🎁</i>':'')+'</button>'}
+  var info,go='',z=zone(f),can=okSave()&&(f>=top||okDay());
+  if(f>top)info='<p class="tw-note">🔒 '+top+'층부터 차례로 올라오면 열려요!</p><div class="tw-gift"><span>👑 수호자 '+nm(z.b)+'</span><span>'+giftName(z0+10)+'</span></div>';
+  else if(f===top){var g=f;while(!reward(g))g++;info='<p class="tw-note">⚔️ '+f+'층 '+mname(f)+(s.hp?' · 지난번에 줄여 둔 체력 그대로예요':' · 새로운 층!')+'</p><div class="tw-bar"><i style="width:'+((s.hp||hpOf(f))/hpOf(f)*100)+'%"></i></div><p class="tw-note">다음 선물: '+g+'층 '+giftName(g)+'</p>'}
+  else info='<p class="tw-note">🎒 '+f+'층 사냥터 · 몬스터 '+KILLS+'마리가 아이템을 떨어뜨려요</p><div class="tw-gift">'+(FG()?['e'+zi(f)]:[]).concat(z.t,Object.keys(frag(z.r,1))).filter(function(k,i,a){return a.indexOf(k)===i}).map(function(k){return '<span>'+IT[k].join(' ')+'</span>'}).join('')+'</div><p class="tw-note">보물 칸 '+trea()+' 세 번째 사냥마다 보물상자!'+(isBoss(f)?' 👑 수호자는 조각을 더 줘요.':'')+'</p>';
+  if(run)go='<button type="button" class="tw-go" data-a="go">이어서 하기</button><button type="button" class="tw-now" data-a="now">⏭<br>바로 결과</button>';
+  else if(!t)go='<button type="button" class="tw-go" data-a="quiz">📖 정답 '+left()+'개 더 맞히면 🎫 1장!</button>';
+  else if(f<=top)go='<button type="button" class="tw-go" data-a="'+(f===top?'up':'hunt')+'"'+(can?'':' disabled')+'>'+(!okSave()?'다른 창에서 게임 중이에요':!can?'사냥은 내일 또 해요!':(f===top?'⚔️ '+f+'층 도전하기':'🎒 '+f+'층에서 사냥하기')+' · 🎫 1장')+'</button><button type="button" class="tw-now" data-a="'+(f===top?'upnow':'huntnow')+'"'+(can?'':' disabled')+'>⏭<br>바로 결과</button>';
+  else go='<button type="button" class="tw-go" data-a="zone" data-f="'+top+'">⚔️ '+top+'층으로 가기</button>';
+  p.innerHTML='<div class="tw-map" style="background-image:'+zbg(f)+'">'+l+'</div>'+
+   '<div class="tw-side"><button type="button" class="tw-x" data-a="close" aria-label="닫기">✕</button><h2>'+z.i+' '+zname(f)+'</h2>'+
+   '<div class="tw-box tw-pow"><span>🎫 탑승권</span><b>'+t+'</b><span>💪 모험력</span><b>'+pw.all+'</b>'+(pw.pet?'<span>🐾 펫 +'+pw.pet+'</span>':'')+(pw.acc?'<span>💍 +'+pw.acc+'</span>':'')+(FG()?'<button type="button" class="tw-fg" data-a="forge">🔨 대장간 가기</button>':'')+'</div>'+
+   '<div class="tw-fl">'+h+'</div><div class="tw-box tw-info">'+info+'</div><div class="tw-start">'+go+'</div></div>';
   p.onclick=click}
 function close(){var p=el();if(p)p.remove();btnSig=''}
 var up=[];
 /* ── 자동 전투 장면(방치형): 캐릭터와 펫이 알아서 싸우고 층을 오름.
-   도전권 1장 = 자동 공격 12번(모험력×0.4) + 필살기 2번(모험력×1.5). 필살기는 눌러도 되고, 안 누르면 마지막에 저절로 나감(손해 없음).
-   한 대 칠 때마다 먼저 저장하고 연출하므로 도중에 꺼도 결과가 남음. 도전권이 남아 있으면 이어서 계속. */
+   탑승권 1장 = 자동 공격 12번(모험력×0.4) + 필살기 2번(모험력×1.5). 필살기는 눌러도 되고, 안 누르면 마지막에 저절로 나감(손해 없음).
+   한 대 칠 때마다 먼저 저장하고 연출하므로 도중에 꺼도 결과가 남음. 탑승권이 남아 있으면 이어서 계속. */
 var gifts=[],want=false,SP=1;
-function active(s){return s.run>0||s.sk>0}
-function ready(){var s=st();return Math.max(0,Math.min(num(s.sk),(HITS-num(s.run)>=8?2:HITS-num(s.run)>=3?1:0)-(2-num(s.sk))))}
+function active(s){return !!s.h||s.run>0||s.sk>0}
+function ready(){var s=st();if(s.h)return num(s.h.sk)&&s.h.n<KILLS?1:0;return Math.max(0,Math.min(num(s.sk),(HITS-num(s.run)>=8?2:HITS-num(s.run)>=3?1:0)-(2-num(s.sk))))}
 function pace(){return (st().fast?2:1)*SP}
 function wait(ms){return new Promise(function(r){setTimeout(r,ms/pace())})}
 function cidx(){try{return LabGearBridge.character().index}catch(e){return -1}}
@@ -165,67 +211,88 @@ async function sideAtk(sc,w,big,n){var A=act(sc),G=geo(sc),F=sc.fx,C=COL[w.r]||C
   if(v===2){A.pose(3);A.go(dx*.62,-U*.46,-8,210);A.ghost(3);await wait(225);if(!ok())return;A.pose(2);A.go(dx,0,6,85,'ease-in');A.ghost(3);await wait(88);if(!ok())return;F.slash(G.mx-G.mr*.15,G.my-G.mr*.1,G.mr*1.9,-2.2,3.1,C,0,1);F.ring(G.mx,G.mb,G.mr*1.5,C,0,.3)}
   else{A.pose(1);A.go(-U*.12,0,-3,150);await wait(180);if(!ok())return;F.wind(G.x,G.mx-G.mr*.4,G.y,U*.9,C);A.pose(2);A.go(dx,0,3,105,'ease-in');A.ghost(4);await wait(108);if(!ok())return;F.slash(G.mx-G.mr*.1,G.my,G.mr*1.75,-2.5,3.3,C);if(v===0){setTimeout(function(){if(sc.isConnected)A.pose(1)},95/pace());setTimeout(function(){if(sc.isConnected){A.pose(2);beep([520],'triangle',.03)}},165/pace());F.slash(G.mx-G.mr*.1,G.my,G.mr*1.85,1.9,-3.3,C,170);F.spark(G.mx,G.my,10,C,U*.5,180)}}
   F.burst(G.mx,G.my,G.mr*1.1,C);F.ring(G.mx,G.my,G.mr*1.5,C);F.spark(G.mx,G.my,22,C,U*.75)}
-function battle(){var p=shell(),pt=pet();gifts=[];want=false;
-  p.innerHTML='<div class="tw-st"><div class="tw-bg" style="background-image:url('+BASE+'tower/bg.webp?v=2)"></div><div class="tw-tint"></div>'+motes()+
-   '<button type="button" class="tw-x" data-a="close" aria-label="닫기">✕</button><button type="button" class="tw-tower" data-a="map">🗼 탑 보기</button><div class="tw-tk"></div>'+
+var lastH=null;
+function battle(done){var p=shell(),pt=pet();if(!done){gifts=[];lastH=null}want=false;
+  p.innerHTML='<div class="tw-st"><div class="tw-bg"></div><div class="tw-tint"></div>'+motes()+
+   '<button type="button" class="tw-x" data-a="close" aria-label="닫기">✕</button><button type="button" class="tw-tower" data-a="map">🗼 탑 보기</button><div class="tw-tk"></div><div class="tw-bag"></div>'+
    '<div class="tw-top"><b></b><div class="tw-bar"><i></i></div><div class="tw-dots"></div></div>'+
    (pt&&pt.src?'<div class="tw-pet"><div class="tw-mv"><img alt="" src="'+pt.src+'"></div></div>':'')+'<div class="tw-hero'+(sheet()?' side':'')+'"><div class="tw-mv">'+heroHtml()+'</div></div><div class="tw-mon"><div class="tw-mv"><img alt=""></div></div>'+
-   '<div class="tw-ctl"><button type="button" class="tw-sp" data-a="fast"></button><div class="tw-left"><span></span><div class="tw-bar"><i></i></div></div><button type="button" class="tw-hit" data-a="skill"></button></div></div>';
-  p.onclick=click;var sc=q(p,'.tw-st');sc.fx=FXL(sc);var sh=sheet();if(sh){var im=new Image();im.onerror=function(){var h=sc.isConnected&&q(sc,'.tw-hero');if(h){h.classList.remove('side');q(h,'.tw-mv').innerHTML=frontHtml()}};im.src=sh}foe(sc);hud(sc);q(sc,'.tw-hit').addEventListener('pointerdown',skill);loop(sc)}
+   '<div class="tw-ctl"><button type="button" class="tw-sp" data-a="fast"></button><button type="button" class="tw-sp" data-a="now">⏭<small>바로 결과</small></button><div class="tw-left"><span></span><div class="tw-bar"><i></i></div></div><button type="button" class="tw-hit" data-a="skill"></button></div></div>';
+  p.onclick=click;var sc=q(p,'.tw-st');sc.fx=FXL(sc);var sh=sheet();if(sh){var im=new Image();im.onerror=function(){var h=sc.isConnected&&q(sc,'.tw-hero');if(h){h.classList.remove('side');q(h,'.tw-mv').innerHTML=frontHtml()}};im.src=sh}foe(sc);hud(sc);q(sc,'.tw-hit').addEventListener('pointerdown',skill);if(done)rest(sc);else loop(sc)}
 function skill(){var sc=el()&&q(el(),'.tw-st');if(sc&&!want&&ready()){want=true;hud(sc)}}
-function foe(sc){var s=st(),f=Math.min(TOP,s.floor+1),m=q(sc,'.tw-mon'),a=art(f),z=zone(f),h='';m.className='tw-mon'+(f%8===0?' boss':'');q(m,'img').src=a.idle||'';['attack','hit','defeat'].forEach(function(k){if(a[k])new Image().src=a[k]});
-  q(sc,'.tw-top b').textContent=f+'층 · '+mname(f)+(f%8===0?' 👑':'');q(sc,'.tw-tint').style.background='linear-gradient('+TINT[z]+',transparent 75%)';
-  for(var i=z*8+1;i<=z*8+8;i++)h+='<i class="'+(i<=s.floor?'ok':i===f?'now':'')+'">'+(i<=s.floor?'':reward(i)==='fx'?'🎁':reward(i)==='paint'?'🎨':'')+'</i>';q(sc,'.tw-dots').innerHTML=h;
-  var b=q(sc,'.tw-top .tw-bar i');b.style.transition='none';b.style.width=((s.hp||hpOf(f))/hpOf(f)*100)+'%';void b.offsetWidth;b.style.transition='';mv(m,'enter')}
-function hud(sc){var s=st(),r=ready(),b=q(sc,'.tw-hit'),n=num(s.run);sc.style.setProperty('--sp',pace());q(sc,'.tw-tk').textContent='🎫 '+tickets()+'장 · 모험력 '+power().all;q(sc,'.tw-sp').innerHTML=s.fast?'⏩<small>빠르게</small>':'▶️<small>보통</small>';
-  q(sc,'.tw-left span').textContent=active(s)?'남은 공격 '+n+'번':'쉬는 중';q(sc,'.tw-left i').style.width=(n/HITS*100)+'%';b.disabled=!r||want;b.classList.toggle('on',r>0&&!want);var t='✨ 필살기<small>'+(want?'준비!':r?'지금 눌러요!':num(s.sk)?'힘 모으는 중':'다음에 또!')+'</small>';if(b.dataset.t!==t){b.dataset.t=t;b.innerHTML=t}}
+/* 지금 싸우는 몬스터 */
+function napH(){return lastH&&!active(st())?lastH:null}
+function foeNow(){var s=st(),h=s.h,w=napH();if(w)return {f:w.f,d:mdef(w.f),boss:isBoss(w.f)};if(!h)return {f:s.floor+1,d:mdef(s.floor+1),boss:isBoss(s.floor+1)};var z=zone(h.f),last=h.n===1;return {f:h.f,d:last?mdef(h.f):z.m[(h.f+KILLS-h.n)%z.m.length],boss:last,last:last}}
+function foe(sc){var s=st(),h=s.h||napH(),o=foeNow(),f=o.f,m=q(sc,'.tw-mon'),a=pic(o.d),t='',i,im=q(m,'img'),z0=f-(f-1)%10;m.className='tw-mon'+(o.boss?' boss':'');im.src=a.idle||'';im.style.setProperty('--mf',o.d[2]||'brightness(1)');['attack','hit','defeat'].forEach(function(k){if(a[k])new Image().src=a[k]});
+  q(sc,'.tw-top b').textContent=zone(f).i+' '+f+'층'+(h?' 사냥터':'')+' · '+(h&&o.last&&!isBoss(f)?'대장 ':'')+nm(o.d)+(isBoss(f)&&o.boss?' 👑':'');var bg=q(sc,'.tw-bg');if(bg.dataset.z!==String(zi(f))){bg.dataset.z=zi(f);bg.style.backgroundImage=zbg(f)+',url('+BASE+'tower/bg.webp?v=2)';if(!h)new Image().src=BASE+'tower/z'+zi(f+1)+'.webp?v=1'}
+  if(h)for(i=KILLS;i>=1;i--)t+='<i class="'+(i>h.n?'ok':i===h.n?'now':'')+'">'+(i===1?'🎁':'')+'</i>';else for(i=z0;i<z0+10;i++)t+='<i class="'+(i<=s.floor?'ok':i===f?'now':'')+'">'+(i<=s.floor?'':reward(i)==='boss'?'👑':reward(i)==='half'?'🎁':'')+'</i>';q(sc,'.tw-dots').innerHTML=t;
+  var b=q(sc,'.tw-top .tw-bar i');b.style.transition='none';b.style.width=h?'100%':((s.hp||hpOf(f))/hpOf(f)*100)+'%';void b.offsetWidth;b.style.transition='';mv(m,'enter')}
+function bag(sc){var h=st().h||lastH;q(sc,'.tw-bag').innerHTML=h?Object.keys(h.bag).map(function(k){return '<span>'+IT[k][0]+' '+h.bag[k]+'</span>'}).join(''):''}
+function hud(sc){var s=st(),h=s.h,r=ready(),b=q(sc,'.tw-hit'),n=h?h.n:num(s.run),sk=h?num(h.sk):num(s.sk);sc.style.setProperty('--sp',pace());q(sc,'.tw-tk').textContent='🎫 '+tickets()+'장 · 모험력 '+power().all;q(sc,'[data-a=fast]').innerHTML=s.fast?'⏩<small>빠르게</small>':'▶️<small>보통</small>';
+  q(sc,'.tw-left span').textContent=h?'남은 몬스터 '+n+'마리':active(s)?'남은 공격 '+n+'번':'쉬는 중';q(sc,'.tw-left i').style.width=(n/(h?KILLS:HITS)*100)+'%';b.disabled=!r||want;b.classList.toggle('on',r>0&&!want);var t='✨ 필살기<small>'+(want?'준비!':r?'지금 눌러요!':sk?'힘 모으는 중':'다음에 또!')+'</small>';if(b.dataset.t!==t){b.dataset.t=t;b.innerHTML=t}}
 function mv(box,c){var e=q(box,'.tw-mv');if(!e)return;e.style.transform='';e.style.transition='';e.className='tw-mv';void e.offsetWidth;e.classList.add(c)}
 function pop(sc,c,t,ms){var e=D.createElement('div');e.className=c;e.innerHTML=t;sc.appendChild(e);setTimeout(function(){e.remove()},ms/pace());return e}
-function spr(sc,k){var a=art(Math.min(TOP,st().floor+1));q(sc,'.tw-mon img').src=a[k]||a.idle||''}
+function spr(sc,k){var a=pic(foeNow().d);q(sc,'.tw-mon img').src=a[k]||a.idle||''}
 var ARC='<svg viewBox="0 0 200 200"><path d="M30 20Q190 60 150 185Q150 80 30 20Z" fill="#fff"/><path d="M14 46Q150 80 128 190Q122 96 14 46Z" fill="#ffd866" opacity=".85"/></svg>';
 var BURST='<svg viewBox="0 0 200 200"><path d="M100 0L117 70 171 29 130 83 200 100 130 117 171 171 117 130 100 200 83 130 29 171 70 117 0 100 70 83 29 29 83 70Z" fill="#fff3b8" stroke="#ffb72e" stroke-width="6"/></svg>';
-async function strike(sc,big,n){var s=st(),f=s.floor+1,a=art(f),hp=s.hp||hpOf(f),dmg=Math.max(1,Math.round(power().all*(big?1.5:.4))),dead=hp-dmg<=0,r='';
+/* 도전 한 대의 계산(먼저 저장). 바로 결과 보기도 같은 계산을 씀 */
+function hitUp(big){var s=st(),f=s.floor+1,hp=s.hp||hpOf(f),dmg=Math.max(1,Math.round(power().all*(big?1.5:.4))),dead=hp-dmg<=0,r='';
   if(big)s.sk--;else s.run--;
-  if(dead){r=giftName(f);give(f);if(r){gifts.push(r);if(reward(f)==='fx')up.push(f)}s.floor=f;s.hp=null;s.up=num(s.up)+1;if(s.up>=MAXUP||s.floor>=TOP){s.run=0;s.sk=0}}else s.hp=hp-dmg;save();hud(sc);
+  if(dead){r=giftName(f);s.floor=f;s.hp=null;s.up=num(s.up)+1;if(s.up>=MAXUP){s.run=0;s.sk=0}save();give(f);if(r){gifts.push(r);if(reward(f)==='boss'&&!lap(f))up.push(f)}}else{s.hp=hp-dmg;save()}return {dmg:dmg,dead:dead,r:r,w:dead?0:(hp-dmg)/hpOf(f)*100}}
+/* 사냥에서 한 마리를 이겼을 때: 아이템을 먼저 넣고 저장 */
+function hitHunt(){var s=st(),h=s.h,l=loot(h);credit(l);addTo(h.bag,l);if(h.n===1)s.tr=num(s.tr)>=2?0:num(s.tr)+1;h.n--;lastH=h;if(!h.n)s.h=null;save();return l}
+function start(f){var s=st();if(active(s)||!tickets()||!okSave())return false;if(f){if(f>s.floor||!okDay())return false;s.h={f:f,n:KILLS,sk:1,bag:{}}}else{s.run=HITS;s.sk=2;s.up=0}s.used++;save();return true}
+/* 바로 결과 보기: 남은 싸움을 장면 없이 같은 규칙으로 끝냄 */
+function finishNow(keep){if(!keep){gifts=[];lastH=null}var s=st(),i=0;try{if(s.h){while(s.h&&i++<9)hitHunt()}else while(active(s)&&i++<40)hitUp(!(s.run>0))}catch(e){console.warn('tower',e)}battle(true)}
+async function strike(sc,big,n,hu){var o=foeNow(),a=pic(o.d),R,h0=st().h;
+  if(hu){var full=hpOf(o.f),d0=Math.max(1,Math.round(power().all*(big?1.5:.4)),Math.ceil(full*(big?1:o.last?.34:.5)));hu.left-=d0/full;R={dmg:d0,dead:big||hu.left<=.001,r:'',w:Math.max(0,hu.left)*100};if(big)h0.sk=0;if(R.dead)R.l=hitHunt();else save()}else R=hitUp(big);
+  var f=o.f,s=st(),dmg=R.dmg,dead=R.dead,r=R.r;hud(sc);
   var i=cidx(),magic=i===1||i===5,h=q(sc,'.tw-hero'),m=q(sc,'.tw-mon'),im=q(m,'img'),pe=q(sc,'.tw-pet'),w=worn(),side=w&&h.classList.contains('side');
   if(big)sc.classList.add('big');if(side){await sideAtk(sc,w,big,n);if(!sc.isConnected)return}
   else{if(big){sc.classList.add('big');pop(sc,'tw-cut','✨ 필살기! ✨',900);beep([523,784,1047,1319],'triangle',.07);mv(h,'charge');await wait(520);if(!sc.isConnected)return}
   mv(h,magic?'cast':'lunge');if(magic){await wait(130);if(!sc.isConnected)return;pop(sc,'tw-orb'+(big?' big':''),'',330)}await wait(magic?290:200);if(!sc.isConnected)return;
-  pop(sc,'tw-fx'+(big?' big':'')+(f%8===0?' hi':''),big||magic?BURST:ARC,360)}
+  pop(sc,'tw-fx'+(big?' big':'')+(o.boss?' hi':''),big||magic?BURST:ARC,360)}
   im.src=a.hit||a.idle;mv(m,'ouch');if(big)mv2(sc,'shake');beep(big?[330,220,160]:[300+n%3*60],big?'sawtooth':'triangle',big?.06:.035);
-  pop(sc,'tw-num'+(big?' best':''),String(dmg),900);q(sc,'.tw-top .tw-bar i').style.width=(dead?0:(hp-dmg)/hpOf(f)*100)+'%';
+  pop(sc,'tw-num'+(big?' best':''),String(dmg),900);q(sc,'.tw-top .tw-bar i').style.width=R.w+'%';
   if(pe&&!big&&n%2===0)setTimeout(function(){if(sc.isConnected)mv(pe,'lunge')},120/pace());
   await wait(side?(big?420:300):230);if(!sc.isConnected)return;sc.classList.remove('big');if(side)act(sc).home();if(!dead){im.src=a.idle;await wait(side?230:big?350:210);return}
-  im.src=a.defeat||a.idle;mv(m,'bye');if(side)setTimeout(function(){if(!sc.isConnected)return;var A=act(sc);A.pose(3);mv(h,'joy');setTimeout(function(){if(sc.isConnected)A.pose(0)},420/pace())},200/pace());beep([523,659,784,1047],'triangle',.06);if(r)pop(sc,'tw-gain','🎁 '+r+' 받았어요!',2400);await wait(r?1100:650);if(!sc.isConnected)return;
-  if(s.floor>=TOP)return;sc.classList.add('climb');pop(sc,'tw-cut up','⬆️ '+(s.floor+1)+'층으로!',1000);mv(h,'run');if(pe)mv(pe,'run');await wait(520);if(!sc.isConnected)return;foe(sc);await wait(480);sc.classList.remove('climb');mv(h,'idle');if(pe)mv(pe,'idle')}
-function give(f){var w=W.JWWardrobe,r=reward(f);if(!w||!r)return;if(r==='fx'&&w.giveFx)w.giveFx(FX[zone(f)]);if(r==='paint'&&w.addDrop)w.addDrop(1)}
+  im.src=a.defeat||a.idle;mv(m,'bye');if(side)setTimeout(function(){if(!sc.isConnected)return;var A=act(sc);A.pose(3);mv(h,'joy');setTimeout(function(){if(sc.isConnected)A.pose(0)},420/pace())},200/pace());beep([523,659,784,1047],'triangle',.06);if(r)pop(sc,'tw-gain',r+' 받았어요!',2400);if(R.l){await wait(260);if(!sc.isConnected)return;await drop(sc,R.l,!!o.last);if(!sc.isConnected||!st().h)return;mv(h,'run');if(pe)mv(pe,'run');foe(sc);hud(sc);await wait(380);mv(h,'idle');if(pe)mv(pe,'idle');return}await wait(r?1500:650);if(!sc.isConnected||!active(s))return;
+  sc.classList.add('climb');pop(sc,'tw-cut up','⬆️ '+(s.floor+1)+'층으로!',1000);mv(h,'run');if(pe)mv(pe,'run');await wait(520);if(!sc.isConnected)return;foe(sc);await wait(480);sc.classList.remove('climb');mv(h,'idle');if(pe)mv(pe,'idle')}
+function give(f){var w=W.JWWardrobe,r=reward(f),z=zone(f),l={};if(!r)return;if(r==='boss'){l.chest=1;if(lap(f))l.enh=3;else if(w&&w.giveFx)w.giveFx(z.x)}else if(paintOk()){w.addDrop(1);return}else l[z.t[0]]=5;try{credit(l)}catch(e){console.warn('tower',e)}}
+/* 떨어진 아이템: 눌러서 줍거나, 가만히 두면 저절로(펫이 있으면 펫이 달려가) 주움. 아이템은 이미 저장돼 있어 놓치는 일 없음 */
+async function drop(sc,l,rare){var G=sc.clientWidth,ks=Object.keys(l),L=ks.map(function(k,i){var b=D.createElement('button');b.type='button';b.className='tw-loot'+(rare?' rare':'');b.style.left=(G*(.56+(i-(ks.length-1)/2)*.2))+'px';b.innerHTML=IT[k][0]+'<small>'+IT[k][1]+' ×'+l[k]+'</small>';b.setAttribute('aria-label',IT[k][1]+' 줍기');b.addEventListener('pointerdown',function(e){e.stopPropagation();pick(b)});sc.appendChild(b);return b});
+  function pick(b){if(b.got||!sc.isConnected)return;b.got=1;b.classList.add('get');beep([784,1175],'triangle',.06);setTimeout(function(){b.remove();if(sc.isConnected)bag(sc)},340/pace())}
+  beep(rare?[659,784,988,1319]:[523,659],'triangle',.05);if(sc.fx)sc.fx.spark(G*.56,sc.clientHeight*.76,rare?26:10,['#fff2b0',rare?'#ff9ee6':'#ffc24a'],rare?170:90);
+  for(var i=0;i<(rare?15:9)&&!L.every(function(b){return b.got});i++){await wait(100);if(!sc.isConnected)return}var pe=q(sc,'.tw-pet');if(pe&&!L.every(function(b){return b.got})){mv(pe,'fetch');await wait(200)}L.forEach(pick);await wait(380)}
 function mv2(e,c){e.classList.remove(c);void e.offsetWidth;e.classList.add(c)}
 async function foeHit(sc){var m=q(sc,'.tw-mon');spr(sc,'attack');mv(m,'lunge');await wait(230);if(!sc.isConnected)return;var w=worn(),G;if(w&&q(sc,'.tw-hero.side')){G=geo(sc);sc.fx.guard(G.x+G.U*.55,G.y-G.U*.5,G.U*.62,COL[w.r]||COL[0]);sc.fx.spark(G.x+G.U*.6,G.y-G.U*.5,8,COL[w.r]||COL[0],G.U*.4)}mv(q(sc,'.tw-hero'),'guard');pop(sc,'tw-def','🛡️ 막았다!',700);beep([210],'sine',.04);await wait(260);if(!sc.isConnected)return;spr(sc,'idle');await wait(160)}
-async function loop(sc){var n=0;await wait(700);while(sc.isConnected){if(D.hidden){await wait(500);continue}
-  try{var s=st();if(s.floor>=TOP){rest(sc);return}
-  if(!(s.run>0)){if(num(s.sk)>0){want=false;await strike(sc,true,n);continue}if(!tickets()){rest(sc);return}
-    want=false;s.used++;s.run=HITS;s.sk=2;s.up=0;save();hud(sc);pop(sc,'tw-cut','🎫 도전!',900);await wait(600);continue}
-  if(want&&ready()){want=false;await strike(sc,true,n);continue}
+async function loop(sc){var n=0;bag(sc);await wait(700);while(sc.isConnected){if(D.hidden){await wait(500);continue}
+  try{var s=st();if(!active(s)||(s.h&&!okSave())){await wait(250);rest(sc);return}
+  if(s.h){var hu={left:1},now=s.h.n;while(sc.isConnected&&st().h&&st().h.n===now){if(D.hidden){await wait(500);continue}var big=!!(num(st().h.sk)&&((want&&ready())||(now===1&&hu.left<1)));if(big)want=false;n++;await strike(sc,big,n,hu)}continue}
+  if(!(s.run>0)||(want&&ready())){want=false;await strike(sc,true,n);continue}
   n++;await strike(sc,false,n);if(sc.isConnected&&n%4===0&&st().hp&&active(st()))await foeHit(sc)}catch(e){console.warn('tower',e);rest(sc);return}}}
-/* 도전권을 다 쓰면: 몬스터는 쿨쿨, 캐릭터는 쉬는 장면 */
-function rest(sc){if(!sc.isConnected)return;var s=st(),end=s.floor>=TOP,d=D.createElement('div');hud(sc);sc.classList.add('rest');sc.classList.remove('big','climb');mv(q(sc,'.tw-hero'),'idle');if(!end){foe(sc);q(sc,'.tw-mon').insertAdjacentHTML('beforeend','<span class="tw-zz">💤</span>')}else q(sc,'.tw-mon').style.display='none';
-  d.className='tw-rest';d.innerHTML='<h2>'+(end?'🏆 꼭대기 도착! 구름 탑을 정복했어요!':s.floor?'🌙 '+s.floor+'층까지 올랐어요':'🌙 잠깐 쉬는 중')+'</h2>'+(gifts.length?'<div class="tw-gift">'+gifts.slice(-4).map(function(g){return '<span>'+g+'</span>'}).join('')+'</div>':'')+
-   (end?'':'<p class="tw-note">정답 <b>'+left()+'개</b> 더 맞히면 다시 싸우러 가요!'+(s.hp?' 몬스터 체력은 줄어든 그대로예요.':'')+'</p>')+
-   '<div class="tw-btns">'+(gifts.length&&W.JWWardrobe&&sup()?'<button type="button" data-a="ward">👗 내 옷장</button>':'')+'<button type="button" data-a="map">🗼 탑 보기</button>'+(end?'':'<button type="button" class="pri" data-a="quiz">📖 문제 풀러 가기</button>')+'</div>';sc.appendChild(d)}
+/* 탑승권 한 장이 끝나면: 얻은 것을 보여 주고 다음을 고름 */
+function rest(sc){if(!sc.isConnected)return;var s=st(),hu=lastH,d=D.createElement('div'),t=tickets(),f=hu?hu.f:s.floor+1;hud(sc);bag(sc);sc.classList.add('rest');sc.classList.remove('big','climb');mv(q(sc,'.tw-hero'),'idle');foe(sc);q(sc,'.tw-mon').insertAdjacentHTML('beforeend','<span class="tw-zz">💤</span>');
+  d.className='tw-rest';d.innerHTML='<h2>'+(hu?'🎒 '+hu.f+'층 사냥 끝! 아이템을 주웠어요':s.floor?zone(s.floor).i+' '+s.floor+'층까지 올랐어요':'🌙 잠깐 쉬는 중')+'</h2>'+(hu?'<div class="tw-gift">'+chips(hu.bag)+'</div><p class="tw-note">보물 칸 '+trea()+'</p>':gifts.length?'<div class="tw-gift">'+gifts.slice(-4).map(function(g){return '<span>'+g+'</span>'}).join('')+'</div>':'')+
+   (t?'':'<p class="tw-note">정답 <b>'+left()+'개</b> 더 맞히면 🎫 탑승권 1장!'+(!hu&&s.hp?' 몬스터 체력은 줄어든 그대로예요.':'')+'</p>')+
+   '<div class="tw-btns">'+(hu?(FG()?'<button type="button" data-a="forge">🔨 대장간 가기</button>':'<button type="button" data-a="craft">⚒️ 제작 공방</button>'):/반짝이|물감/.test(gifts.join())&&W.JWWardrobe&&sup()?'<button type="button" data-a="ward">👗 내 옷장</button>':'')+'<button type="button" data-a="map">🗼 탑 보기</button>'+(t?'<button type="button" class="pri" data-a="'+(hu?'hunt':'up')+'" data-f="'+f+'">'+(hu?'🎒 한 번 더':'⚔️ 계속 도전')+' · 🎫 '+t+'장</button>':'<button type="button" class="pri" data-a="quiz">📖 문제 풀러 가기</button>')+'</div>';sc.appendChild(d)}
 function sup(){var i=cidx();return i===0||i===1||i===4||i===5}
+/* 마을을 열고 캐릭터가 대장간까지 걸어가게 함. 마을을 못 열면 대장간을 바로 엶 */
+async function goForge(){close();var G=W.JWVillageGame,ok=false;try{ok=!!(G&&await G.open()&&G.engine&&G.engine.goToObject('b_blacksmith'))}catch(e){console.warn('tower',e)}if(!ok&&FG()&&FG().open)FG().open()}
 function quiz(){close();var h=D.getElementById('jq38ui'),b=h&&h.shadowRoot&&h.shadowRoot.querySelector('[data-action=explore].explore');if(b)b.click()}
-function click(e){var b=e.target.closest('button');if(!b||b.disabled)return;e.stopPropagation();var a=b.dataset.a,sc=el()&&q(el(),'.tw-st');if(a==='close')close();else if(a==='map')open();else if(a==='go')battle();else if(a==='quiz')quiz();
-  else if(a==='skill')skill();else if(a==='fast'){var s=st();s.fast=s.fast?0:1;save();hud(sc)}
+function click(e){var b=e.target.closest('button');if(!b||b.disabled)return;e.stopPropagation();var a=b.dataset.a,f=num(b.dataset.f),s=st();if(a==='close')close();else if(a==='map')open(lastH&&!active(s)?lastH.f:0);else if(a==='zone')open(Math.min(f+9,Math.max(f,s.floor+1)));else if(a==='pick')open(f);
+  else if(a==='go')battle();else if(a==='now')finishNow(!!q(el(),'.tw-st'));else if(a==='up'||a==='hunt'){if(start(a==='hunt'?f||sel:0))battle();else open(sel)}else if(a==='upnow'||a==='huntnow'){if(start(a==='huntnow'?sel:0))finishNow();else open(sel)}
+  else if(a==='quiz')quiz();else if(a==='forge')goForge();else if(a==='craft'){close();LabGearBridge.openCraft()}else if(a==='skill')skill();else if(a==='fast'){s.fast=s.fast?0:1;save();hud(q(el(),'.tw-st'))}
   else if(a==='ward'){close();W.JWWardrobe.open(zoneTab())}}
-function zoneTab(){return up.some(function(f){return reward(f)==='fx'})?'fx':''}
+function zoneTab(){return up.some(function(f){return reward(f)==='boss'})?'fx':''}
 /* 홈 버튼: 오른쪽 아이템 칸 바로 아래 */
 var btnSig='';
 function button(){var h=D.getElementById('jq38ui'),r=h&&h.shadowRoot,x=r&&r.querySelector('.jwTowBtn'),gear=r&&r.querySelector('[data-action=gear]'),home=r&&r.querySelector('[data-action=explore].explore');
   if(!home||!gear||!who().p||(correct()<10&&!st().floor)){if(x)x.remove();return}
-  var box=gear.closest('section')||gear.parentElement.parentElement;if(!x){if(!r.getElementById('jwTowCss2')){var c=D.createElement('style');c.id='jwTowCss2';c.textContent=BTN;r.appendChild(c)}x=D.createElement('button');x.type='button';x.className='jwTowBtn';x.addEventListener('click',function(e){e.preventDefault();e.stopPropagation();count();battle()});box.appendChild(x);btnSig=''}
-  var s=st(),t=tickets(),on=active(s)||t>0,f=Math.min(TOP,s.floor+1),eq='',w='';try{eq=JSON.stringify(LabGearBridge.load().eq);w=W.JWWardrobe?W.JWWardrobe.dsig()+JSON.stringify(W.JWWardrobe.state().look):''}catch(e){}
+  var box=gear.closest('section')||gear.parentElement.parentElement;if(!x){if(!r.getElementById('jwTowCss2')){var c=D.createElement('style');c.id='jwTowCss2';c.textContent=BTN;r.appendChild(c)}x=D.createElement('button');x.type='button';x.className='jwTowBtn';x.addEventListener('click',function(e){e.preventDefault();e.stopPropagation();count();if(active(st()))battle();else open()});box.appendChild(x);btnSig=''}
+  var s=st(),t=tickets(),on=active(s)||t>0,f=s.floor+1,eq='',w='';try{eq=JSON.stringify(LabGearBridge.load().eq);w=W.JWWardrobe?W.JWWardrobe.dsig()+JSON.stringify(W.JWWardrobe.state().look):''}catch(e){}
   var g=[s.floor,t,left(),active(s),cidx(),eq,w,sheet()].join('|');if(g===btnSig)return;btnSig=g;var pt=pet();
-  x.innerHTML='<span class="t"><b>🌙 구름 탑</b><small>'+(s.floor?s.floor+'층까지 올랐어요':'장비 힘으로 높이높이!')+'</small><span class="n">'+(active(s)?'이어서!':t?'🎫 '+t+'장':'정답 '+left()+'개 더')+'</span></span><span class="sc'+(on?' on':'')+'" aria-hidden="true">'+(pt&&pt.src?'<span class="p"><img alt="" src="'+pt.src+'"></span>':'')+'<span class="h">'+heroHtml()+'</span><span class="m"><img alt="" src="'+(art(f).idle||'')+'">'+(on?'':'<i>💤</i>')+'</span></span>'}
-W.JWTower={open:open,close:close,enter:battle,state:st,power:power,tickets:tickets,hpOf:hpOf,_sp:function(v){SP=v}};
+  x.innerHTML='<span class="t"><b>🌙 구름 탑</b><small>'+(s.floor?s.floor+'층 · '+zname(s.floor):'오르고 사냥하고 줍기!')+'</small><span class="n">'+(active(s)?'이어서!':t?'🎫 '+t+'장':'정답 '+left()+'개 더')+'</span></span><span class="sc'+(on?' on':'')+'" aria-hidden="true">'+(pt&&pt.src?'<span class="p"><img alt="" src="'+pt.src+'"></span>':'')+'<span class="h">'+heroHtml()+'</span><span class="m">'+mimg(mdef(f))+(on?'':'<i>💤</i>')+'</span></span>'}
+W.JWTower={open:open,close:close,enter:battle,state:st,power:power,tickets:tickets,hpOf:hpOf,start:start,_sp:function(v){SP=v}};
 D.addEventListener('DOMContentLoaded',function(){style();setInterval(function(){try{if(who().p){count();button()}}catch(e){}},600)});
 })(window);

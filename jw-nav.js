@@ -52,3 +52,10 @@ W.JWNav={back:back,home:home,layers:function(){return layers().map(function(x){r
 function start(){build();sync();setInterval(sync,400);}
 if(D.readyState==='complete')start();else W.addEventListener('load',start);
 })();
+
+/* V236.65: 탐험 시작·도움말·아이템·가방·설정 창이 열려 있으면 홈 아래쪽 버튼(진급 선물·오늘의 모험·마을)을 바로 숨김. 자리 계산이 안 바뀌게 visibility만 바꿈. */
+(function(){'use strict';var D=document,root=null;
+var s=D.createElement('style');s.textContent='html.jwSheet #jwpBtn,html.jwSheet #jwdBtn,html.jwSheet #jwVillageBtn{visibility:hidden!important}';(D.head||D.documentElement).appendChild(s);
+function sync(){var v=root&&root.getElementById('veil');D.documentElement.classList.toggle('jwSheet',!!(v&&!v.hidden&&getComputedStyle(v).display!=='none'))}
+function hook(){var h=D.getElementById('jq38ui'),r=h&&h.shadowRoot;if(r&&r!==root){root=r;new MutationObserver(sync).observe(r,{subtree:true,childList:true,attributes:true,attributeFilter:['hidden']})}if(root)sync()}
+setInterval(hook,800);hook()})();
