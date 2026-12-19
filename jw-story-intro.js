@@ -2,6 +2,7 @@
    - 첫 시작 그림책 5장: 탐험가로 들어올 때 탐험가마다 한 번.
    - 2장 달빛 호수: 1장을 다 보고 달빛 호수(지역 1)에 들어서면 같은 방식(정답 5·10, 호수 보스). 2장 정답 10 뒤 꼬미가 가끔 "퐁!" 불꽃.
    - 3장 바람의 협곡: 2장을 다 보고 협곡(지역 2)에 들어서면 같은 방식. s5 앞쪽에 '바람에게 길 알려 주기' 놀이(Left·Up·Right·Down, 틀려도 벌 없음). 3장 정답 10 뒤 꼬미가 가끔 활공.
+   - 4~10장(4 수정 동굴 · 5 별빛 설원 · 6 빛의 고성 · 7 태양의 고지 · 8 여덟 번째 노래=1부 끝 · 9 솜사탕 구름마을 · 10 거꾸로 빗방울섬=2부): 앞 장을 다 보고 그 지역에 들어서면 시작. 8장부터는 보스와 상관없이 정답 수로. 장마다 s5(8장은 s3)에 참여 놀이(GAMES).
    - 1장 초록빛 숲: 첫 그림책 뒤 정답 수·보스 기록을 보고 장면을 띄움(문제를 푼 직후에만).
        s1 첫 답 · s2 정답 5 · s3 정답 10(꼬미 탄생) · s4 숲 보스 도전 시작 또는 정답 30 · s5 숲 보스를 이겼거나(숲을 지났고 정답 40)
    - 꼬미가 태어난 뒤: 정답이면 꼬미가 반짝이를 "냠!", 틀리면 "뿌…".
@@ -94,7 +95,53 @@ var BOOKS={
   {img:'c3/7',t:'그때 멀리 동굴에서 목소리가 들렸어요. 「안녕… 안녕… 안녕…」'},
   {img:'c3/7',w:'토리',t:'어? 누가 자꾸 똑같은 말을 하지? 다음은 수정 동굴이다!'}]
 };
-var WC={'토리':'#5a8ae8','꼬미':'#ef8a2a','아기 용':'#ef8a2a','다온 할머니':'#c0567a','가시 늑대':'#4f9a4a','고목 수호자':'#8a6a3a','새싹들':'#6ab04a','호수 거북':'#2f9a8a','물방울 정령':'#3a8ad8','달빛 가오리':'#4a5ab8','달빛 해룡':'#6a6ad0','협곡 골렘':'#8a7358','바람 매':'#4c8f2f','폭풍 그리핀':'#2f7d55'};
+/* 4~10장: 원고는 work/story/chapters.py */
+var MORE={
+c4s1:[{"img":"c4/1","ch":"4장 · 수정 동굴","w":"토리","t":"쉿, 작은 목소리로 인사해 보자. 안녕…"},{"img":"c4/1","w":"메아리","t":"안녕… 안녕… 안녕…"},{"img":"c4/1","w":"꼬미","t":"뿌! …뿌뿌?"},{"img":"c4/1","w":"토리","t":"하하! 다른 아기 용이 아니야. 네 목소리가 벽에 부딪혀 돌아온 거야. 메아리란다!"},{"img":"c4/1","t":"정답을 맞히면 잠든 수정이 하나씩 다시 빛나요."}],
+c4s2:[{"img":"c4/2","w":"자수정 골렘","t":"동그라미, 세모, 동그라미, 세모… 다음은 뭐였지?"},{"img":"c4/2","w":"토리","t":"내 지도에도 안 나와 있는데… 흠."},{"img":"c4/2","w":"수정 박쥐","t":"지도가 거꾸로잖아! 거꾸로 매달린 나는 잘 보이는데? 히히."},{"img":"c4/2","w":"토리","t":"우아, 너랑 나랑 짝꿍 하자!"}],
+c4s3:[{"img":"c4/3","t":"꼬미가 숨을 크게 들이쉬고… 후우~ 따뜻한 빛숨결을 불었어요!"},{"img":"c4/3","w":"토리","t":"꼬미야, 네 덕분에 벽에 그림이 보여!"},{"img":"c4/3","t":"해님과 일곱 수호자가 노래하고 있었어요. 그 옆에서 별무늬 담요를 안은 작은 친구도 웃고 있었지요."},{"img":"c4/3","w":"토리","t":"어? 이 작은 친구만 이름이 없네. 누굴까?"},{"img":"c4/3","t":"그때 가방 속 하얀 깃털 편지가 살랑살랑 흔들렸어요."}],
+c4s4:[{"img":"c4/4","w":"수정 거신","t":"둥… 동… 딩… 그다음 소리가… 생각이 안 나."},{"img":"c4/4","w":"수정 거신","t":"내 노래의 마지막 소리를 잊어버렸어. 앞부분만 자꾸 부르게 되는구나."},{"img":"c4/4","w":"토리","t":"그럼 우리가 같이 다음 소리를 찾아 줄게!"}],
+c4s5:[{"img":"c4/4","w":"수정 거신","t":"내 노래를 잘 듣고 다음 소리를 찾아 줄래?"},{"img":"c4/4","g":"pick","k":"crystal"},{"img":"c4/5","w":"수정 거신","t":"둥, 동, 딩, 띵! 기억났다! 같이 부르니 훨씬 신나는구나!"},{"img":"c4/6","t":"새벽별 등불에 네 번째 수정빛이 켜졌어요!"},{"img":"c4/6","w":"수정 거신","t":"그런데 동굴 바닥 깊은 곳에서 가끔 똑딱똑딱 소리가 난단다. 참 이상하지?"},{"img":"c4/7","w":"꼬미","t":"뿌르르… 에취!"},{"img":"c4/7","w":"토리","t":"춥지? 내 꼬리 목도리를 감아 줄게. 저 밖은… 온통 눈이야!"}],
+c5s1:[{"img":"c5/1","ch":"5장 · 별빛 설원","w":"토리","t":"우아, 온 세상이 하얀 이불이야! …으, 발 시려!"},{"img":"c5/1","w":"눈송이 정령","t":"어서 와! 여긴 눈이 멈추지 않아서 봄이 아직 쿨쿨 자고 있어."},{"img":"c5/1","t":"정답을 맞히면 눈 아래 꽃씨가 하나씩 꼼지락거려요."}],
+c5s2:[{"img":"c5/2","w":"서리 여우","t":"준비~ 출발! 눈썰매 경주다!"},{"img":"c5/2","w":"꼬미","t":"뿌우우~!"},{"img":"c5/2","w":"토리","t":"꼬미야! 배를 썰매처럼 타고 왔어? 하하, 일등이다!"},{"img":"c5/2","w":"서리 여우","t":"하하! 그런데 눈 아래 꽃씨들은 오래오래 봄을 기다리고 있어."}],
+c5s3:[{"img":"c5/3","t":"꼬미가 눈사람에게 뽀뽀하려다 따뜻한 숨을 후~ 불고 말았어요."},{"img":"c5/3","w":"토리","t":"앗! 눈사람이 모자만 남았어!"},{"img":"c5/3","w":"눈덩이 골렘","t":"괜찮아, 괜찮아! 눈은 또 뭉치면 돼. 하하하!"},{"img":"c5/4","w":"토리","t":"꼬미야, 그새 이렇게 컸어? 나를 태우고 큰 눈덩이도 굴리네!"},{"img":"c5/4","w":"꼬미","t":"뿌!"},{"img":"c5/4","t":"꼬미가 미안해서 눈을 듬뿍 모아 왔어요. 새 눈사람은 훨씬 더 컸답니다."}],
+c5s4:[{"img":"c5/5","w":"빙결 예티","t":"봄이 오면 눈 친구들이 떠날 텐데… 너무너무 보고 싶을 거야."},{"img":"c5/5","w":"토리","t":"그래서 겨울을 꼭 붙잡고 있었구나…"},{"img":"c5/5","w":"눈송이 정령","t":"예티 아저씨, 우리는 꼭 다시 만나요!"}],
+c5s5:[{"img":"c5/5","w":"눈송이 정령","t":"계절이 어떻게 돌아오는지 아저씨에게 보여 주세요!"},{"img":"c5/5","g":"pick","k":"season"},{"img":"c5/6","w":"눈송이 정령","t":"우린 물이 되고, 구름도 되어 여행해요. 겨울에는 또 눈이 내릴 거예요!"},{"img":"c5/6","w":"빙결 예티","t":"돌고 돌아서 다시 만나는 거구나. 그럼… 봄아, 어서 오렴!"},{"img":"c5/7","t":"눈 사이로 첫 꽃이 피고, 등불에 다섯 번째 별빛이 켜졌어요!"},{"img":"c5/7","w":"빙결 예티","t":"봄이 되면 소원나무 꽃잎이 바다 쪽으로 날아간단다. 어디로 가는 걸까?"},{"img":"c5/7","w":"토리","t":"앗, 눈부셔! 저 산 위의 성은 왜 저렇게 번쩍거리지?"}],
+c6s1:[{"img":"c6/1","ch":"6장 · 빛의 고성","w":"황금 기사","t":"어서 오십시오! …어, 손님이 아니라 기둥이었군요."},{"img":"c6/1","w":"토리","t":"푸하하! 기사님들이 모두 선글라스를 썼어!"},{"img":"c6/1","w":"황금 기사","t":"등불이 천 개나 켜져 있어서 눈을 뜰 수가 없답니다."},{"img":"c6/1","t":"정답을 맞히면 너무 센 빛이 하나씩 부드러워져요."}],
+c6s2:[{"img":"c6/2","w":"빛의 구체","t":"하아암… 밤이 없어서 한숨도 못 잤어."},{"img":"c6/2","w":"성벽 가고일","t":"나도… 하아암."},{"img":"c6/2","w":"토리","t":"하아암… 어? 하품이 옮았다!"},{"img":"c6/2","w":"꼬미","t":"뿌아아암~"}],
+c6s3:[{"img":"c6/3","t":"꼬미가 힘차게 날아올라 높은 탑 꼭대기에서 무언가를 찾았어요!"},{"img":"c6/3","w":"꼬미","t":"뿌! 뿌!"},{"img":"c6/3","w":"옛 편지","t":"「밤을 덮어 주는 작은 친구, 모루야. 고마워. 덕분에 푹 잤어.」"},{"img":"c6/3","w":"토리","t":"편지에 별무늬 담요 그림이 있어! 동굴 벽에 있던 그 친구, 이름이 모루구나!"},{"img":"c6/3","w":"옛 편지","t":"「하늘 친구들에게도, 땅속 친구들에게도 포근한 밤이 오기를.」"}],
+c6s4:[{"img":"c6/4","w":"태양 기사왕","t":"어둠만 없애면 모두 행복할 것이다. 등을 더 켜라!"},{"img":"c6/4","w":"토리","t":"임금님, 모두 졸려서 쓰러질 것 같아요!"},{"img":"c6/4","w":"태양 기사왕","t":"하지만… 어두우면 누군가 무서워하지 않겠느냐?"}],
+c6s5:[{"img":"c6/4","w":"토리","t":"등을 조금만 줄이면 재미있는 걸 볼 수 있어요. 그림자놀이!"},{"img":"c6/4","g":"pick","k":"shadow"},{"img":"c6/5","w":"태양 기사왕","t":"허허! 그림자는 무서운 게 아니라 재미있는 친구였구나."},{"img":"c6/5","t":"빛이 부드러워지자 벽에 숨은 글이 보였어요. 「밤이 있어야 아침이 온다.」"},{"img":"c6/6","w":"황금 기사","t":"와아! 별이다! 선글라스를 벗으니 별이 보여!"},{"img":"c6/6","t":"새벽별 등불에 여섯 번째 금빛이 켜지고, 모두 오랜만에 푹 잤어요."},{"img":"c6/7","w":"토리","t":"좋은 아침! …어? 이상해. 해가 왜 저렇게 작지?"}],
+c7s1:[{"img":"c7/1","ch":"7장 · 태양의 고지","w":"불꽃 정령","t":"조심조심! 이건 세상에 남은 마지막 해씨앗이야!"},{"img":"c7/1","w":"토리","t":"우아, 멀리 있어도 따뜻해! 손은 대지 말고 눈으로만 보자."},{"img":"c7/1","t":"정답을 맞히면 해씨앗이 조금씩 밝아져요."}],
+c7s2:[{"img":"c7/2","w":"용암 골렘","t":"유리병 손잡이를 꼭 잡고, 천천히 옆으로! 하나, 둘…"},{"img":"c7/2","w":"꼬미","t":"뿌… 냠?"},{"img":"c7/2","w":"토리","t":"안 돼, 꼬미야! 그건 귤이 아니야! 뜨거우니까 먹으면 안 돼!"},{"img":"c7/2","w":"화염 와이번","t":"하하! 용왕님이 작아진 해를 안고 잠드셨어. 이 빛으로 깨워 드리자!"}],
+c7s3:[{"img":"c7/3","t":"해씨앗이 깜빡깜빡 약해졌어요. 꼬미가 멀찍이 서서 숨을 모았어요."},{"img":"c7/3","t":"후우우~ 반짝이는 금빛 마법 숨결이 퍼졌어요!"},{"img":"c7/3","w":"화염 와이번","t":"그 금빛은… 용왕님 집안의 빛이야!"},{"img":"c7/3","w":"꼬미","t":"뿌?"},{"img":"c7/3","w":"토리","t":"꼬미야, 여기가 네 고향일지도 몰라!"}],
+c7s4:[{"img":"c7/4","w":"태양 용왕","t":"쿠우… 해가 꺼지면 안 돼… 내가 꼭 지켜야지… 쿠우…"},{"img":"c7/4","w":"토리","t":"혼자서 해를 지키느라 너무 지치셨나 봐."},{"img":"c7/4","t":"지금까지 모은 노래를 들려 드리면 깨어나실 거예요!"}],
+c7s5:[{"img":"c7/4","w":"토리","t":"다녀온 고장을 차례로 찾으면 그곳의 노래가 들릴 거야!"},{"img":"c7/4","g":"pick","k":"road"},{"img":"c7/5","w":"태양 용왕","t":"아, 따뜻한 노래로구나. …너는… 잃어버린 알에서 태어난 우리 아기구나!"},{"img":"c7/5","w":"꼬미","t":"뿌우~!"},{"img":"c7/5","w":"태양 용왕","t":"날개가 많이 컸구나. 다 크면 천천히 나는 법도 배워 보렴. 그게 제일 어렵단다."},{"img":"c7/6","t":"새벽별 등불에 일곱 번째 주홍빛이 켜졌어요! 일곱 빛이 모두 모였어요."},{"img":"c7/6","w":"태양 용왕","t":"하지만 아침의 노래에는 우리가 잊은 친구가 한 명 더 있단다."},{"img":"c7/7","t":"그때, 등불 뒤에서 작은 소리가 들렸어요. 훌쩍…"},{"img":"c7/7","w":"꼬미","t":"뿌…?"}],
+c8s1:[{"img":"c8/1","ch":"8장 · 여덟 번째 노래","t":"일곱 수호자가 노래했지만, 해는 반쯤만 떠올랐어요."},{"img":"c8/1","w":"모루","t":"…안녕. 내 이름은 모루야."},{"img":"c8/1","w":"모루","t":"나는 밤마다 세상에 포근한 이불을 덮어 줬어."},{"img":"c8/1","w":"모루","t":"그런데 언제부턴가 아무도 내 이름을 안 불러서 안개 속에 숨었어. 미안해…"}],
+c8s2:[{"img":"c8/2","w":"고목 수호자","t":"모루야, 우리가 미안하구나. 네가 잠재워 준 새싹들이 이렇게 자랐단다."},{"img":"c8/2","w":"달빛 해룡","t":"네가 밤을 덮어 주면 달빛이 더 잘 보였단다."},{"img":"c8/2","w":"토리","t":"자, 여기! 옛날 친구들이 너한테 쓴 편지야."},{"img":"c8/2","w":"모루","t":"「고마워, 모루야」… 정말 나한테 쓴 거야?"}],
+c8s3:[{"img":"c8/3","w":"토리","t":"모루가 밤 이불을 덮어 주면 무엇이 반짝일까?"},{"img":"c8/3","g":"pick","k":"night"},{"img":"c8/4","t":"네가 알아낸 답만큼 별이 {n}개 피어났어요!"},{"img":"c8/4","w":"모루","t":"와아… 이렇게 예쁜 밤은 처음이야."}],
+c8s4:[{"img":"c8/5","w":"토리","t":"모루야, 우리랑 같이 노래하자!"},{"img":"c8/5","w":"모루","t":"…나도 같이 해도 돼?"},{"img":"c8/5","w":"꼬미","t":"뿌뿌!"},{"img":"c8/6","t":"모루가 자장가를 부르자, 별빛 이불 너머로 커다란 해가 둥실 떠올랐어요."},{"img":"c8/6","t":"잊혔던 여덟 번째 노래는 바로 편안한 밤의 노래였답니다."}],
+c8s5:[{"img":"c8/7","w":"다온 할머니","t":"네가 알아낸 답들이 이렇게 큰 지도가 되었구나. 정말 장하다!"},{"img":"c8/7","t":"아침별 마을 소원나무에도 꽃이 활짝 피었어요."},{"img":"c8/8","w":"토리","t":"꼬미야! 너 언제 이렇게 컸어?"},{"img":"c8/8","w":"꼬미","t":"뿌우우우~!"},{"img":"c8/8","t":"아침엔 해에게 인사하고, 잠들 땐 모루에게 고맙다고 말해요."},{"img":"c8/9","t":"그날 밤, 하얀 깃털 편지가 반짝이며 저절로 열렸어요."},{"img":"c8/9","w":"깃털 편지","t":"「너희 노래가 여기까지 들렸어요. 우리 하늘에도 놀러 오세요!」"},{"img":"c8/9","w":"토리","t":"내일은 하늘로 떠나자! …1부 끝!"}],
+c9s1:[{"img":"c9/1","ch":"2부 · 9장 · 솜사탕 구름마을","w":"토리","t":"우아! 구름 위에 마을이 있어! 냄새도 달콤해!"},{"img":"c9/1","t":"꼬미가 신나게 날개를 펄럭이자… 휘이잉! 양들이 데굴데굴 굴러갔어요."},{"img":"c9/1","w":"구름 양","t":"메에에~! 내 집이 날아간다!"},{"img":"c9/1","w":"토리","t":"미안해요! 꼬미가 아직 자기가 큰 줄 몰라요!"},{"img":"c9/1","t":"정답을 맞히면 흩어진 구름이 하나씩 제자리로 돌아와요."}],
+c9s2:[{"img":"c9/2","w":"삐유","t":"안녕! 나는 하늘 우체부 삐유… 에… 에… 에취!"},{"img":"c9/2","t":"펑! 가방 속 편지가 몽땅 날아올랐어요."},{"img":"c9/2","w":"토리","t":"내 꼬리에 편지가 열 통이나 붙었어!"},{"img":"c9/2","w":"삐유","t":"그런데 이 편지들, 누구한테 가야 하는지 이름이 하나도 없어."}],
+c9s3:[{"img":"c9/3","t":"꼬미가 용왕님의 말씀을 떠올렸어요. 천천히, 아주 천천히…"},{"img":"c9/3","w":"꼬미","t":"뿌우… 살금."},{"img":"c9/3","w":"구름 양","t":"음냐… 흔들흔들 아기 침대 같아. 쿨…"},{"img":"c9/3","w":"토리","t":"꼬미야, 이제 진짜 멋진 큰 용이야!"}],
+c9s4:[{"img":"c9/4","w":"뭉게 할머니","t":"이름을 불러 주면 글자가 나타나는 마법 편지란다. 그런데 아무도 이름을 몰라."},{"img":"c9/4","w":"구름 양","t":"우린 부끄러워서 털 속에 쏙 숨거든. 그래서 인사를 못 했어."},{"img":"c9/4","w":"토리","t":"그럼 누가 먼저 인사하면 되겠네! 우리가 해 볼까?"}],
+c9s5:[{"img":"c9/4","w":"삐유","t":"이럴 땐 어떤 말을 하면 좋을까?"},{"img":"c9/4","g":"pick","k":"hello"},{"img":"c9/5","w":"구름 양","t":"안녕! 나는 솜이야! 네 이름은 뭐야?"},{"img":"c9/5","w":"뭉게 할머니","t":"옳지! 이름을 부르니 편지가 주인을 찾아가는구나."},{"img":"c9/6","w":"삐유","t":"이건 너한테 온 편지야! 보낸 사람은… 모루!"},{"img":"c9/6","w":"모루의 편지","t":"「안녕, 나 모루야. 내 이름을 처음 써 봤어. 어때? 멋지지?」"},{"img":"c9/6","t":"첫 번째 하늘 우표를 받았어요!"},{"img":"c9/7","w":"토리","t":"어? 저기 좀 봐! 비가… 하늘로 올라가고 있어!"}],
+c10s1:[{"img":"c10/1","ch":"10장 · 거꾸로 빗방울섬","w":"토리","t":"비가 거꾸로 온다! 그럼 내 지도는… 어? 딱 맞잖아!"},{"img":"c10/1","t":"거꾸로 섬에서는 토리의 거꾸로 지도가 처음으로 맞았답니다."},{"img":"c10/1","w":"토리","t":"에헴! 다들 나만 따라와!"},{"img":"c10/1","t":"정답을 맞히면 빗방울이 하나씩 길을 찾아요."}],
+c10s2:[{"img":"c10/2","w":"빗방울 아이","t":"우리 마법 우산은 거꾸로 펴야 둥둥 떠다녀!"},{"img":"c10/2","w":"삐유","t":"재미있겠… 에… 에취!"},{"img":"c10/2","t":"휘잉~ 모두 폭신한 구름에 폭! 안겨서 웃음이 터졌어요."},{"img":"c10/2","w":"빗방울 아이","t":"그런데 우리… 땅으로 가는 길을 잊어버렸어."}],
+c10s3:[{"img":"c10/3","t":"위로 올라간 빗방울들이 추워서 오들오들 떨고 있었어요."},{"img":"c10/3","w":"꼬미","t":"뿌!"},{"img":"c10/3","w":"토리","t":"꼬미 날개가 커다란 지붕이 됐어!"},{"img":"c10/3","w":"빗방울 아이","t":"따뜻해… 고마워. 그런데 구름 고래님이 요즘 자꾸 한숨을 쉬셔. 왜 그러실까?"}],
+c10s4:[{"img":"c10/4","w":"구름 고래 푸르","t":"땅 친구들이 그랬어. 「비 오는 날은 싫어!」"},{"img":"c10/4","w":"구름 고래 푸르","t":"다들 비를 안 좋아하는 줄 알고, 하늘로 모두 데려왔단다."},{"img":"c10/4","w":"토리","t":"아니에요! 비를 기다리는 친구들도 정말 많아요!"}],
+c10s5:[{"img":"c10/4","w":"토리","t":"빗방울이 어디서 와서 어디로 가는지 고래님과 함께 찾아보자!"},{"img":"c10/4","g":"pick","k":"water"},{"img":"c10/5","w":"삐유","t":"땅에서 온 편지예요! 「비야, 보고 싶어. 빨리 와!」"},{"img":"c10/5","w":"구름 고래 푸르","t":"내 비를… 기다리고 있었다고? 그럼 얼른 보내 줘야지!"},{"img":"c10/6","t":"쏴아아~ 비가 땅으로 내려가고, 커다란 무지개가 떴어요!"},{"img":"c10/6","t":"두 번째 하늘 우표를 받았어요!"},{"img":"c10/7","w":"토리","t":"무지개 끝에… 줄무늬 양말이 백 켤레나 걸려 있어!"},{"img":"c10/7","t":"다음 이야기는 무지개 빨래터에서!"}]};
+for(var mk in MORE)BOOKS[mk]=MORE[mk];
+var GAMES={
+crystal:{"say":"다음 소리는?","o":[["●","둥","#e0566a",262,1],["▲","동","#e8a52a",330,0.82],["■","딩","#3a8ad8",392,0.64],["★","띵","#9a5ae0",523,0.46]],"r":[{"q":"다음 소리는 무엇일까요?","s":[0,1,0,1],"a":0,"no":"둘이 번갈아 나와요. 다시 들어 봐요!"},{"q":"이번에는 다음 소리가 뭘까요?","s":[2,2,3,2,2],"a":3,"no":"딩, 딩, 띵! 세 개씩 묶어서 들어 봐요!"},{"q":"둥, 동, 딩, 띵! 다시 둥, 동, 딩… 다음은?","s":[0,1,2,3,0,1,2],"a":3,"no":"낮은 소리부터 한 칸씩 올라가요!"}]},
+season:{"o":[["🌸","봄","#f08ab0"],["🌻","여름","#f0b02a"],["🍁","가을","#d8702a"],["⛄","겨울","#4a9ad8"]],"r":[{"q":"겨울 다음에는 무엇이 올까요?","s":[3],"a":0,"no":"눈이 녹으면 꽃이 피어요!"},{"q":"봄, 여름… 그다음은?","s":[0,1],"a":2,"no":"나뭇잎이 빨갛게 물드는 때예요!"},{"q":"가을이 지나면 눈 친구들을 만나는 계절은?","s":[2],"a":3,"no":"하얀 눈이 내리는 때예요!"}]},
+shadow:{"o":[["@c1/k_eat","꼬미","#ef8a2a"],["@../guide/tori_yay","토리","#5a8ae8"],["@c6/lamp","등불","#c9963a"]],"r":[{"q":"이 그림자는 누구일까요?","sh":0,"n":3,"a":0,"no":"작은 날개와 뾰족한 꼬리를 잘 봐요!"},{"q":"이번 그림자는 누구일까요?","sh":1,"n":3,"a":1,"no":"꼬리가 구름처럼 커다래요!"},{"q":"이건 무엇의 그림자일까요?","sh":2,"n":3,"a":2,"no":"위에 손잡이가 달려 있어요!"}]},
+road:{"o":[["🌳","초록빛 숲","#4f9a4a"],["🌙","달빛 호수","#6a6ad0"],["🍃","바람의 협곡","#2f9a8a"],["💎","수정 동굴","#9a5ae0"],["❄️","별빛 설원","#4a9ad8"],["🏰","빛의 고성","#c9963a"]],"r":[{"q":"초록빛 숲 다음에는 어디로 갔을까요?","s":[0],"p":[1,3,5],"a":1,"no":"거북들이 물속의 달을 건지던 곳이에요!"},{"q":"바람의 협곡 다음에는 어디였을까요?","s":[2],"p":[4,3,0],"a":3,"no":"메아리가 안녕, 안녕 하던 곳이에요!"},{"q":"별빛 설원 다음에는 어디였을까요?","s":[4],"p":[2,1,5],"a":5,"no":"기사님들이 선글라스를 쓴 곳이에요!"}]},
+night:{"stars":1,"o":[["☀️","해","#f0902a"],["🌈","무지개","#e0669a"],["⭐","별","#5a5ac0"]],"r":[{"q":"밤이 되어야 잘 보이는 것은 무엇일까요?","a":2,"no":"깜깜한 밤하늘을 떠올려 봐요!"}]},
+hello:{"o":[["👋","안녕! 나는 솜이야","#3a9ac0"],["💛","고마워!","#e0a02a"],["🙏","미안해!","#9a6ad0"]],"r":[{"q":"처음 만난 친구에게 내 이름을 알려 주려면 뭐라고 할까요?","a":0,"no":"먼저 이름을 알려 주면 좋아요!"},{"q":"친구가 나를 도와주었어요. 뭐라고 할까요?","a":1,"no":"기쁜 마음을 전하는 말이에요!"},{"q":"실수로 친구 발을 밟았어요. 뭐라고 할까요?","a":2,"no":"친구가 아팠을 거예요. 어떤 말이 좋을까요?"}]},
+water:{"o":[["🌊","바다","#2a7ad0"],["☁️","구름","#7a9ab8"],["🌧️","비","#4a6ad0"],["🏞️","강","#2f9a8a"]],"r":[{"q":"햇볕에 따뜻해진 바닷물이 하늘로 올라가 모이면 무엇이 될까요?","s":[0],"p":[1,2,3],"a":1,"no":"하늘에 떠 있는 폭신한 거예요!"},{"q":"따뜻한 날, 구름 속 물방울이 커지면 무엇이 내릴까요?","s":[0,1],"p":[3,2,0],"a":2,"no":"우산이 필요해지는 거예요!"},{"q":"빗물이 강을 따라 흘러 흘러 가는 곳은 어디일까요?","s":[1,2,3],"p":[1,0,2],"a":0,"no":"물고기가 사는 아주아주 넓은 물이에요!"}]}};
+var WC={'토리':'#5a8ae8','꼬미':'#ef8a2a','아기 용':'#ef8a2a','다온 할머니':'#c0567a','가시 늑대':'#4f9a4a','고목 수호자':'#8a6a3a','새싹들':'#6ab04a','호수 거북':'#2f9a8a','물방울 정령':'#3a8ad8','달빛 가오리':'#4a5ab8','달빛 해룡':'#6a6ad0','협곡 골렘':'#8a7358','바람 매':'#4c8f2f','폭풍 그리핀':'#2f7d55',"메아리":"#7a6ab0","자수정 골렘":"#8a5ac0","수정 박쥐":"#6a5ab8","수정 거신":"#4a7ac8","눈송이 정령":"#4a9ad8","서리 여우":"#3a8ab0","눈덩이 골렘":"#5a8ab8","빙결 예티":"#3a6ab0","황금 기사":"#b8862a","빛의 구체":"#c0962a","성벽 가고일":"#6a7078","옛 편지":"#8a6a3a","태양 기사왕":"#c07020","불꽃 정령":"#e0662a","용암 골렘":"#a8502a","화염 와이번":"#c84a3a","태양 용왕":"#c8602a","모루":"#6a5ab8","깃털 편지":"#5a9ac0","구름 양":"#b07a9a","삐유":"#3a9ac0","뭉게 할머니":"#a0609a","모루의 편지":"#6a5ab8","빗방울 아이":"#3a8ad8","구름 고래 푸르":"#4a70c0"};
 function pk(){var p='',g='';try{p=player;g=grade}catch(e){}return p?encodeURIComponent(p)+'_'+encodeURIComponent(g):''}
 function jget(k){try{return JSON.parse(localStorage.getItem(k)||'null')}catch(e){return null}}
 function st(){var k=pk();if(!k)return null;var s=jget('jw_story_v1_'+k);if(!s||typeof s!=='object'){s={seen:{}};try{if(localStorage.getItem('jw_story_intro_v1_'+k))s.seen.intro=1}catch(e){}}if(!s.seen)s.seen={};return s}
@@ -120,9 +167,16 @@ var css='#jwStory{position:fixed;inset:0;z-index:2147483600;background:#1a1208;o
 '#jwStory .nx.go{padding:.3em .6em;background:linear-gradient(#ffe46a,#ffb52a);animation:jwsGo .8s ease-in-out infinite alternate}@keyframes jwsGo{to{transform:scale(1.08)}}'+
 '#jwStory .wd{position:absolute;inset:0;z-index:1;pointer-events:none}#jwStory .wd.ok .db{opacity:.35}'+
 '#jwStory .wd .db{pointer-events:auto;display:flex;flex-direction:column;align-items:center;justify-content:center;width:clamp(104px,19vh,180px);height:clamp(84px,15vh,140px);font-size:clamp(20px,3.6vh,34px);line-height:1.05;background:#e9fbff;border-color:#3a9ac0;box-shadow:0 5px 0 #22607a;color:#123a50;margin:0;transition:opacity .25s}'+
-'#jwStory .wd .db i{font-style:normal;font-size:1.5em}#jwStory .wd .db.hint{background:#ffe46a;border-color:#ef8a2a;animation:jwsHint .7s ease-in-out infinite alternate}@keyframes jwsHint{to{filter:brightness(1.08);box-shadow:0 5px 0 #22607a,0 0 0 12px #ffe46a88}}'+
+'#jwStory .wd .db i{font-style:normal;font-size:1.5em}#jwStory .wd .db.hint{background:#ffe46a;border-color:#ef8a2a;animation:jwsHint .7s ease-in-out infinite alternate}@keyframes jwsHint{to{box-shadow:0 5px 0 #22607a,0 0 0 12px #ffe46a88}}'+
 '#jwStory .wd .Up{top:11vh;left:calc(50% - clamp(52px,9.5vh,90px))}#jwStory .wd .Down{top:53vh;left:calc(50% - clamp(52px,9.5vh,90px))}#jwStory .wd .Left{top:32vh;left:max(3vw,calc(50% - 46vh))}#jwStory .wd .Right{top:32vh;right:max(3vw,calc(50% - 46vh))}'+
 '#jwStory .wd .lt{position:absolute;left:50%;top:39.5vh;width:clamp(90px,17vh,150px);transform:translate(-50%,-50%);transition:transform .55s ease-in,opacity .5s;filter:drop-shadow(0 6px 5px #0005)}#jwStory .wd .lt svg{display:block;width:100%;animation:jwsFl 1.4s ease-in-out infinite alternate}@keyframes jwsFl{from{transform:translateY(-6px) rotate(-4deg)}to{transform:translateY(6px) rotate(4deg)}}'+
+'#jwStory .pk{position:absolute;inset:0;z-index:1;pointer-events:none}#jwStory .pk .sh{position:absolute;left:50%;top:10vh;transform:translateX(-50%);display:flex;gap:1vh;align-items:center;padding:1vh 1.6vh;border-radius:22px;background:#fffaf0e6;border:3px solid #c9963a;max-width:94vw;box-sizing:border-box}'+
+'#jwStory .pk .sh i{font-style:normal;width:min(8.5vh,9.5vw);height:min(8.5vh,9.5vw);border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:min(5.2vh,6vw);color:#fff;background:var(--c,#fff);box-shadow:inset 0 0 0 3px #0002;transition:transform .15s}#jwStory .pk .sh i.lit,#jwStory .pk .op.lit{transform:translateY(-1.6vh) scale(1.08);filter:brightness(1.18)}#jwStory .pk .sh i.q{background:#fff;color:#c9963a;border:3px dashed #c9963a;box-sizing:border-box;font-weight:900}'+
+'#jwStory .pk .sh b{font-size:3.4vh;color:#a07830}#jwStory .pk .sil{position:absolute;left:50%;top:9vh;transform:translateX(-50%);height:27vh;width:38vh;border-radius:26px;background:#fff6d8;border:4px solid #c9963a;display:flex;align-items:center;justify-content:center;box-shadow:inset 0 0 40px #f0c86088}#jwStory .pk .sil img{max-width:82%;max-height:84%;filter:brightness(0) opacity(.82);transition:filter .5s}#jwStory .pk .sil.on img{filter:none}'+
+'#jwStory .pk .os{position:absolute;left:50%;bottom:calc(100vh - 66vh);transform:translateX(-50%);display:flex;gap:2.4vh;align-items:flex-end;justify-content:center;width:96vw}#jwStory .pk .op{position:relative;pointer-events:auto;display:flex;flex-direction:column;align-items:center;justify-content:center;width:min(23vh,22vw);height:23vh;padding:.6vh;font-size:min(3.5vh,3.6vw);line-height:1.15;word-break:keep-all;background:#fffaf0;border:5px solid var(--c);box-shadow:0 6px 0 #0004;color:#3a2410;transition:transform .15s}'+
+'#jwStory .pk .op i{font-style:normal;font-size:min(9.5vh,10vw);line-height:1.15}#jwStory .pk .op img{height:13vh;max-width:88%;object-fit:contain}#jwStory .pk .op.pl{height:calc(40vh*var(--h));min-height:17vh;width:min(15vh,17vw);border-radius:44% 44% 12px 12px/16% 16% 12px 12px;background:linear-gradient(100deg,#fff9,#fff0 35%),var(--c);border-color:#fff;color:#fff;text-shadow:0 2px 3px #0008;font-size:3.6vh}#jwStory .pk .op.pl i{font-size:min(7.5vh,9vw)}'+
+'#jwStory .pk .op.hint{outline:8px solid #ffe04a;animation:jwsHint2 .7s ease-in-out infinite alternate}@keyframes jwsHint2{to{outline-color:#ff9a2a}}#jwStory .pk .op.no{animation:jwsNo .4s}@keyframes jwsNo{25%{transform:translateX(-9px)}50%{transform:translateX(9px)}75%{transform:translateX(-5px)}}#jwStory .pk .op.yes{transform:translateY(-2vh) scale(1.12)}'+
+'#jwStory .pk .rp{pointer-events:auto;position:static;font-size:2.7vh;padding:.5em .8em;margin-left:.6vh;white-space:nowrap}#jwStory .st{position:absolute;pointer-events:none;color:#ffe98a;text-shadow:0 0 12px #fff6c0;opacity:0;animation:jwsSt 2.6s ease-out forwards}@keyframes jwsSt{0%{opacity:0;transform:scale(0)}40%{opacity:1;transform:scale(1.4)}60%,100%{opacity:1;transform:scale(1)}}'+
 '#jwStory .tx .en{display:block;font-size:1.35em;color:#1f6f9a}#jwStory .tx .ko{display:block;font-size:.8em;min-height:1.45em}'+
 '#jwStory .dots{position:absolute;top:3.4vh;left:50%;transform:translateX(-50%);display:flex;gap:10px}'+
 '#jwStory .dots i{width:14px;height:14px;border-radius:50%;background:#fff8;border:2px solid #7a5420}#jwStory .dots i.on{background:#ffd84a;transform:scale(1.25)}'+
@@ -135,6 +189,7 @@ var css='#jwStory{position:fixed;inset:0;z-index:2147483600;background:#1a1208;o
 '@keyframes jwkSad{0%{opacity:0;transform:translateY(60%)}15%{opacity:1;transform:none}35%{transform:rotate(-8deg)}55%{transform:rotate(6deg)}70%{transform:none}85%{opacity:1}100%{opacity:0;transform:translateY(40%)}}';
 function addCss(){if(!D.getElementById('jwStoryCss')){var s=D.createElement('style');s.id='jwStoryCss';s.textContent=css;D.head.appendChild(s)}}
 var vo=true;
+function txt(p){return (p.t||'').replace('{n}',growth().c.toLocaleString())}
 function say(t,en){try{var ss=W.speechSynthesis;if(!ss||!vo)return;ss.cancel();var u=new SpeechSynthesisUtterance(t.replace(/…/g,', '));u.lang=en?'en-US':'ko-KR';u.rate=en?.85:.95;ss.speak(u)}catch(e){}}
 function hush(){try{W.speechSynthesis&&W.speechSynthesis.cancel()}catch(e){}}
 
@@ -144,12 +199,12 @@ function src(p){return BASE+'story/'+p.img+'.webp?v=3'}
 function draw(){var p=P[ix];wdEnd();
   root.querySelectorAll('.pg').forEach(function(e,i){e.classList.toggle('on',i===ix)});
   root.querySelectorAll('.dots i').forEach(function(e,i){e.classList.toggle('on',i===ix)});
-  var tx=root.querySelector('.tx');tx.innerHTML=(p.w?'<b style="background:'+(WC[p.w]||'#5a8ae8')+'">'+p.w+'</b><br>':'')+p.t;tx.classList.toggle('up',!!p.up);tx.classList.remove('pop');void tx.offsetWidth;tx.classList.add('pop');
+  var tx=root.querySelector('.tx');tx.innerHTML=(p.w?'<b style="background:'+(WC[p.w]||'#5a8ae8')+'">'+p.w+'</b><br>':'')+txt(p);tx.classList.toggle('up',!!p.up);tx.classList.remove('pop');void tx.offsetWidth;tx.classList.add('pop');
   var old=root.querySelector('.chp');if(old)old.remove();if(p.ch){var c=D.createElement('div');c.className='chp';c.textContent=p.ch;root.appendChild(c)}
   root.querySelector('.pv').style.visibility=ix?'visible':'hidden';
   var last=ix===P.length-1,nx=root.querySelector('.nx');nx.textContent=last?(curId==='intro'?'출발! ▶':'계속 ▶'):'▶';nx.classList.toggle('go',last);nx.style.visibility='';
-  if(p.g)return wind(p);
-  say(p.t)}
+  if(p.g)return p.g==='pick'?pick(p):wind(p);
+  say(txt(p))}
 /* ── 바람에게 길 알려 주기: 영어 방향 낱말을 듣고 화살표를 누름. 틀려도 편지가 돌아오고, 기다리면 힌트가 나옴 ── */
 var DIR={Up:['⬆','위로',0,-1],Down:['⬇','아래로',0,1],Left:['⬅','왼쪽으로',-1,0],Right:['➡','오른쪽으로',1,0]},wd=null;
 function ding(f){try{var A=W.AudioContext||W.webkitAudioContext;if(!A||!vo)return;var a=wd.ac=wd.ac||new A(),n=a.currentTime;f.forEach(function(h,i){var o=a.createOscillator(),g=a.createGain();o.type='sine';o.frequency.value=h;g.gain.setValueAtTime(.12,n+i*.09);g.gain.exponentialRampToValueAtTime(.001,n+i*.09+.35);o.connect(g);g.connect(a.destination);o.start(n+i*.09);o.stop(n+i*.09+.4)})}catch(e){}}
@@ -174,13 +229,30 @@ function press(d){if(!wd||wd.lock)return;var k=wd.L[wd.i],q=DIR[d],lt=wd.el.quer
     after(function(){if(wd.i<wd.L.length)ask();else{wdEnd();busy=false;go(1)}},1150)}
   else{lt.style.transform='translate(calc(-50% + '+q[2]*9+'vh),calc(-50% + '+q[3]*9+'vh)) rotate(20deg)';ding([440,392]);tx.querySelector('.ko').textContent=d+(d==='Up'||d==='Down'?'은 ':'는 ')+q[1]+' 가는 거예요. 편지가 돌아왔어요, 다시 해 봐요!';
     after(function(){lt.style.transform='';tx.querySelector('.ko').textContent='';wd.lock=false;wd.hint()},1500)}}
+/* ── 골라 맞히기 놀이(규칙·계절·그림자·길·밤·인사·물): 틀려도 벌 없음, 두 번 틀리거나 오래 있으면 정답이 반짝 ── */
+function ico(o){return o[0].charAt(0)==='@'?'<img alt="" src="'+BASE+'story/'+o[0].slice(1)+'.webp">':'<i>'+o[0]+'</i>'}
+function pick(p){var K=GAMES[p.k],el=D.createElement('div');el.className='pk';root.appendChild(el);root.querySelector('.nx').style.visibility='hidden';wd={el:el,K:K,i:0,T:[],lock:false,miss:0};round()}
+function round(){var K=wd.K,r=K.r[wd.i],snd=K.o[0].length>3,L=r.p||K.o.map(function(_,i){return i}).slice(0,r.n||9),h='';wd.T.forEach(clearTimeout);wd.T=[];wd.lock=false;wd.miss=0;
+  if(r.sh!=null)h='<div class="sil"><img alt="" src="'+BASE+'story/'+K.o[r.sh][0].slice(1)+'.webp"></div>';
+  else if(r.s)h='<div class="sh">'+r.s.map(function(x){return '<i style="--c:'+K.o[x][2]+'">'+K.o[x][0]+'</i>'}).join(snd?'':'<b>▶</b>')+(snd?'':'<b>▶</b>')+'<i class="q">?</i>'+(snd?'<button class="rp" data-rp="1">🔁 다시</button>':'')+'</div>';
+  wd.el.innerHTML=h+'<div class="os">'+L.map(function(x){var o=K.o[x];return '<button class="op'+(snd?' pl':'')+'" data-o="'+x+'" style="--c:'+o[2]+(snd?';--h:'+o[4]:'')+'">'+ico(o)+'<span>'+o[1]+'</span></button>'}).join('')+'</div>';
+  ask2(r.q);if(snd)after(seq,1500);after(function(){hint2()},snd?14000:11000)}
+function ask2(t){var tx=root.querySelector('.tx');tx.textContent=t;say(t)}
+function hint2(){if(!wd||!wd.K)return;var b=wd.el.querySelector('.op[data-o="'+wd.K.r[wd.i].a+'"]');if(b)b.classList.add('hint')}
+function lit(e){if(!e)return;e.classList.add('lit');after(function(){e.classList.remove('lit')},330)}
+function seq(){if(!wd||!wd.K||wd.lock)return;var r=wd.K.r[wd.i],at=wd.i,c=wd.el.querySelectorAll('.sh i');r.s.forEach(function(x,k){after(function(){if(wd.i!==at||wd.lock)return;ding([wd.K.o[x][3]]);lit(c[k]);lit(wd.el.querySelector('.op[data-o="'+x+'"]'))},k*460)})}
+function choose(x){if(!wd||!wd.K||wd.lock)return;var K=wd.K,r=K.r[wd.i],o=K.o[x],b=wd.el.querySelector('.op[data-o="'+x+'"]'),snd=o.length>3;wd.lock=true;
+  if(x===r.a){wd.T.forEach(clearTimeout);wd.T=[];b.classList.remove('hint');b.classList.add('yes');ding(snd?[o[3],o[3]*1.25,o[3]*1.5]:[660,880,1100]);var q=wd.el.querySelector('.sh .q'),z=wd.el.querySelector('.sil');if(q){q.className='';q.style.setProperty('--c',o[2]);q.textContent=o[0]}if(z)z.classList.add('on');
+    ask2('딩동댕! '+o[1]+(/[.!?]$/.test(o[1])?'':'!'));if(K.stars)stars();wd.i++;after(function(){if(wd.i<K.r.length)round();else{wdEnd();busy=false;go(1)}},K.stars?2900:1700)}
+  else{wd.miss++;b.classList.remove('no');void b.offsetWidth;b.classList.add('no');ding(snd?[o[3]]:[440,392]);ask2(r.no);after(function(){wd.lock=false;if(wd.miss>1)hint2();if(snd)seq()},1500)}}
+function stars(){for(var i=0;i<70;i++){var e=D.createElement('div');e.className='st';e.textContent='★';e.style.cssText='left:'+(Math.random()*97)+'%;top:'+(Math.random()*62)+'%;font-size:'+(10+Math.random()*30)+'px;animation-delay:'+(Math.random()*1.3)+'s';wd.el.appendChild(e)}}
 function go(d){if(busy)return;if(wd&&d>0)return;var n=ix+d;if(n<0)return;if(n>=P.length){close();return}ix=n;busy=true;setTimeout(function(){busy=false},350);draw()}
 function close(){hush();wdEnd();var s=st();if(s&&curId){s.seen[curId]=1;save(s)}
   if(root){root.style.transition='opacity .5s';root.style.opacity='0';var r=root;root=null;setTimeout(function(){r.remove()},520)}
   curId='';if(queue.length)setTimeout(function(){show(queue.shift())},700)}
 function show(id){if(!BOOKS[id])return;if(root){if(queue.indexOf(id)<0&&curId!==id)queue.push(id);return}
   addCss();P=BOOKS[id];curId=id;ix=0;
-  root=D.createElement('div');root.id='jwStory';
+  root=D.createElement('div');root.id='jwStory';root.dataset.id=id;
   var imgs=[];P.forEach(function(p){if(imgs.indexOf(p.img)<0)imgs.push(p.img)});
   root.innerHTML=P.map(function(p){return '<div class="pg" style="background-image:url(\''+src(p)+'\')"></div>'}).join('')+
    '<div class="dots">'+P.map(function(){return '<i></i>'}).join('')+'</div><div class="tx"></div>'+
@@ -189,19 +261,23 @@ function show(id){if(!BOOKS[id])return;if(root){if(queue.indexOf(id)<0&&curId!==
   root.addEventListener('click',function(e){var b=e.target.closest('button');e.stopPropagation();
     if(!b){go(1);return}
     if(b.dataset.d){press(b.dataset.d);return}
+    if(b.dataset.rp){seq();return}
+    if(b.dataset.o!=null){choose(+b.dataset.o);return}
     if(b.classList.contains('nx'))go(1);else if(b.classList.contains('pv'))go(-1);else if(b.classList.contains('sk'))close();
-    else if(b.classList.contains('vo')){vo=!vo;b.textContent=vo?'🔊':'🔇';if(vo){if(wd)say(wd.L[wd.i]+'!',true);else say(P[ix].t)}else hush()}});
+    else if(b.classList.contains('vo')){vo=!vo;b.textContent=vo?'🔊':'🔇';if(vo){if(wd&&wd.K)say(wd.K.r[wd.i].q);else if(wd)say(wd.L[wd.i]+'!',true);else say(txt(P[ix]))}else hush()}});
   draw()}
 
 /* ── 꼬미: 정답이면 냠, 틀리면 뿌… ── */
 var kT=0;
-function komi(ok,puff){addCss();var k=D.getElementById('jwKomi');if(!k){k=D.createElement('div');k.id='jwKomi';k.innerHTML='<img alt=""><b></b>';D.body.appendChild(k)}
-  var fly=puff==='fly';k.querySelector('img').src=BASE+'story/'+(fly?'c3/k_fly':puff?'c2/k_puff':ok?'c1/k_eat':'c1/k_sad')+'.webp';k.querySelector('b').textContent=fly?'슝~!':puff?'퐁!':ok?'냠!':'뿌…';
+function komi(ok,puff){var ks=st()||{seen:{}},big=!!ks.seen.c8s5&&puff!=='fly'&&puff!==true;addCss();var k=D.getElementById('jwKomi');if(!k){k=D.createElement('div');k.id='jwKomi';k.innerHTML='<img alt=""><b></b>';D.body.appendChild(k)}
+  var fly=puff==='fly';k.querySelector('img').src=BASE+'story/'+(big?(ok?'c8/k_big':'c8/k_bsad'):puff==='gold'?'c7/k_gold':fly?'c3/k_fly':puff?'c2/k_puff':ok?'c1/k_eat':'c1/k_sad')+'.webp';k.querySelector('b').textContent=puff==='gold'&&!big?'후~!':fly?'슝~!':puff?'퐁!':ok?'냠!':'뿌…';
   k.className='';void k.offsetWidth;k.className=fly?'fly':ok?'eat':'sad';clearTimeout(kT);kT=setTimeout(function(){k.className=''},1700)}
 
 /* ── 1장 진행: 문제를 푼 직후에만 확인 ── */
 /* 장마다: 지역 r에 들어서고(앞 장을 다 본 뒤) 시작. b=시작할 때 정답 수, rd/w=그 지역 보스 도전 표시와 그때 승리 수 */
 var CH=[{p:'c1',r:0,b:'base',rd:'raid0',w:'winsAt'},{p:'c2',r:1,b:'base2',rd:'raid1',w:'winsAt1',need:'c1s5'},{p:'c3',r:2,b:'base3',rd:'raid2',w:'winsAt2',need:'c2s5'}];
+/* 4~7장은 지역 3~6, 8장부터는 지역 6 안에서 정답 수로만(free) */
+[[4,3],[5,4],[6,5],[7,6],[8,6,1],[9,6,1],[10,6,1]].forEach(function(a){CH.push({p:'c'+a[0],r:a[1],b:'base'+a[0],rd:'raidc'+a[0],w:'winsAtc'+a[0],need:'c'+(a[0]-1)+'s5',free:a[2]})});
 var last=null;
 function tick(){var k=pk();if(!k){last=null;return}
   var s=st();if(!s||!s.seen.intro)return;
@@ -210,18 +286,18 @@ function tick(){var k=pk();if(!k){last=null;return}
   if(g.n<=last.n){last.n=g.n;last.c=g.c;return}
   var ok=g.c>last.c;last.n=g.n;last.c=g.c;
   var raid=b.raid&&typeof b.raid==='object'?b.raid:null,wins=Number(b.wins)||0,region=Number(b.region)||0,want=[];
-  var lu=Math.random();if(s.seen.c1s3)komi(ok,ok&&(s.seen.c3s3&&lu<.3?'fly':!!s.seen.c2s3&&lu<(s.seen.c3s3?.6:.4)));
+  var lu=Math.random();if(s.seen.c1s3)komi(ok,ok&&!s.seen.c8s5&&(s.seen.c7s3&&lu>.75?'gold':s.seen.c3s3&&lu<.3?'fly':!!s.seen.c2s3&&lu<(s.seen.c3s3?.6:.4)));
   CH.forEach(function(h){
     if(h.need&&!s.seen[h.need])return;if(region<h.r)return;
     if(s[h.b]==null)s[h.b]=g.c-(ok?1:0);
     var n=g.c-s[h.b],P=h.p+'s';
-    if(raid&&raid.region===h.r&&!s[h.rd]){s[h.rd]=1;s[h.w]=wins}
+    if(!h.free&&raid&&raid.region===h.r&&!s[h.rd]){s[h.rd]=1;s[h.w]=wins}
     var beat=s[h.rd]&&!raid&&wins>(s[h.w]||0);
     if(!s.seen[P+1])want.push(P+1);
     if(n>=5&&!s.seen[P+2])want.push(P+2);
     if(n>=10&&!s.seen[P+3])want.push(P+3);
     if((s[h.rd]||n>=30)&&!s.seen[P+4])want.push(P+4);
-    if((beat||(region>h.r&&n>=40))&&s.seen[P+3]&&!s.seen[P+5]){if(!s.seen[P+4]&&want.indexOf(P+4)<0)want.push(P+4);want.push(P+5)}
+    if((beat||((region>h.r||h.r===6)&&n>=40))&&s.seen[P+3]&&!s.seen[P+5]){if(!s.seen[P+4]&&want.indexOf(P+4)<0)want.push(P+4);want.push(P+5)}
   });
   save(s);
   if(want.length)setTimeout(function(){want.forEach(function(id){show(id)})},s.seen.c1s3?1700:1300)}
@@ -229,7 +305,7 @@ setInterval(function(){try{if(!root)tick()}catch(e){}},700);
 
 /* ── 첫 그림책: 탐험가로 들어갈 때 ── */
 function maybe(){if(root)return;var s=st();if(FORCE||(s&&!s.seen.intro))setTimeout(function(){show('intro')},600)}
-W.JWStory={show:show,close:close,komi:komi,state:st,reset:function(){var k=pk();if(k)try{localStorage.removeItem('jw_story_v1_'+k);localStorage.removeItem('jw_story_intro_v1_'+k)}catch(e){}}};
+W.JWStory={book:function(id){return BOOKS[id]},games:GAMES,show:show,close:close,komi:komi,state:st,reset:function(){var k=pk();if(k)try{localStorage.removeItem('jw_story_v1_'+k);localStorage.removeItem('jw_story_intro_v1_'+k)}catch(e){}}};
 W.JWStoryIntro={show:function(){show('intro')},close:close,reset:W.JWStory.reset};
 var orig=W.enterExplorer;
 if(typeof orig==='function'){W.enterExplorer=function(){var r=orig.apply(this,arguments);try{last=null;maybe()}catch(e){}return r};}

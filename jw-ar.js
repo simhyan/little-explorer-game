@@ -1,10 +1,13 @@
-/* 우리 집 몬스터 (시험판, 독립 스크립트) — 주소에 ?ar=1 이 있을 때만 켜짐.
+/* 우리 집 몬스터 (독립 스크립트). 별방울 상점(jw-shop.js)의 입장권으로 들어감. 끄기: ?ar=0
+   - 시험판은 주소에 ?ar=1: 입장권 없이 마음껏, 물약·안경 1개씩 공짜, 아무것도 저장하지 않음.
    - 뒤쪽 카메라 화면(또는 숲 그림) 위로 몬스터가 정면에서 다가오고, 몬스터나 별 버튼을 누르면 별빛 마법이 휘어 날아감. 한 판 약 1분.
    - 카메라 영상은 배경으로 보여 주기만 함: 저장·전송·분석 없음, 마이크 요청 없음. 판이 끝나거나 화면을 벗어나면 바로 끔.
-   - 장비 능력치는 JWTower.power()를 읽기만 함. 시험판은 기록·재료·선물을 전혀 저장하지 않음. */
+   - 장비 능력치는 JWTower.power()를 읽기만 함. 이 파일은 직접 저장하지 않고, 입장권·물약·안경은 JWShop이 저장함. */
 (function(W){'use strict';
-if(W.JWAR||!/[?&]ar=1\b/.test(location.search))return;
-var D=document,BASE=(function(){var s=D.currentScript&&D.currentScript.src;return s?s.replace(/[^\/]*$/,''):'./'})(),V='?v=1',KING=img('king'),BOOM=img('boom'),CIRC=img('circle');
+var TRY=/[?&]ar=1\b/.test(location.search);if(W.JWAR||/[?&]ar=0\b/.test(location.search)||!TRY&&/[?&]shop=0\b/.test(location.search))return;
+function SH(){return TRY?null:W.JWShop}function bag(k){return TRY?1:Math.min(1,SH().state()[k])}
+var D=document,BASE=(function(){var s=D.currentScript&&D.currentScript.src;return s?s.replace(/[^\/]*$/,''):'./'})(),V='?v=1',KING,BOOM,CIRC;
+function pre(){if(KING)return;KING=img('king');BOOM=img('boom');CIRC=img('circle');['slime','fire','bat','boss','hand','bg'].forEach(function(k){var i=new Image();i.src=BASE+'ar/'+k+'.webp'+V})}
 function img(n){var i=new Image();i.src=BASE+'ar/'+n+'.webp?v=1';return i}
 /* 몬스터: 그림 칸 0·1 걷기, 2 준비, 3 장난, 4 맞음, 5 항복 */
 var M={slime:{n:'새싹 슬라임',hp:2,h:.8,c:'#8fe06a'},fire:{n:'꼬마 불꽃',hp:2,h:.86,c:'#ff9a4a'},bat:{n:'보석 박쥐',hp:3,h:.9,fly:.2,c:'#c98bff'},boss:{n:'솜뭉치 설인 대장',hp:22,h:1.42,c:'#8fd4ff',boss:1}};
@@ -65,26 +68,26 @@ function onTilt(e){if(e.alpha===null||e.beta===null||e.gamma===null||calm)return
   var f=function(v){return Math.abs(v)<.15?0:v};tilt.x=clamp(-f(wrap(tilt.yaw-tilt.sy))/62,-.14,.14);tilt.y=clamp(f(tilt.p-tilt.sp)/40,-.1,.1)}
 /* ── 화면 ── */
 var sel=1,useCam=false,lastCam=false;
-function open(){if(root)return;style();root=D.createElement('div');root.id='jwAr';
+function open(){if(root||!TRY&&!SH())return;style();pre();root=D.createElement('div');root.id='jwAr';
   root.innerHTML='<video autoplay muted playsinline></video><div class="ar-bg"></div><div class="ar-dim"></div><div class="ar-st"></div><div class="ar-hand"></div><canvas></canvas><div class="ar-bub"></div><div class="ar-say"></div>'+
    '<div class="ar-top"><button class="ar-x" aria-label="잠깐 멈추기" data-a="pause">⏸</button><div class="ar-pill ar-he"></div><div class="ar-bossb"><i></i><b>솜뭉치 설인 대장</b></div><div class="ar-pill" style="margin-left:auto">⭐ <span class="ar-sc">0</span></div></div>'+
    '<div class="ar-it"><button data-a="potion" aria-label="물약">🧪<span>물약</span></button><button data-a="glass" aria-label="조준 안경">🔭<span>안경</span></button></div><button class="ar-fire" data-a="fire" aria-label="별빛 쏘기">⭐</button><div class="ar-ov"></div>';
   root.querySelector('video').muted=true;D.body.appendChild(root);
   root.addEventListener('pointerdown',down);W.addEventListener('pointerup',up);W.addEventListener('pointercancel',up);root.addEventListener('contextmenu',function(e){e.preventDefault()});root.addEventListener('click',click);W.addEventListener('deviceorientation',onTilt);D.addEventListener('visibilitychange',vis);W.addEventListener('pagehide',stopCam);
-  ['slime','fire','bat','boss','hand','bg'].forEach(function(k){var i=new Image();i.src=BASE+'ar/'+k+'.webp'+V});
   intro()}
 function close(){if(!root)return;cancelAnimationFrame(raf);stopCam();G=null;stopHum();W.removeEventListener('pointerup',up);W.removeEventListener('pointercancel',up);W.removeEventListener('deviceorientation',onTilt);D.removeEventListener('visibilitychange',vis);W.removeEventListener('pagehide',stopCam);root.remove();root=null}
 function ov(h){var o=$('.ar-ov');o.innerHTML=h||'';o.hidden=!h}
 function hud(on){['.ar-top','.ar-it','.ar-fire','.ar-hand'].forEach(function(q){$(q).style.visibility=on?'':'hidden'})}
-function intro(msg){cancelAnimationFrame(raf);stopCam();G=null;$('.ar-st').innerHTML='';var c=$('canvas');c.getContext('2d').clearRect(0,0,c.width,c.height);hud(false);var s=stat();
-  ov('<div class="ar-card"><h2>🔮 우리 집에 몬스터가 왔어!</h2><p>'+(msg||'톡 누르면 별빛! 꾹 눌렀다 놓으면 필살기!')+'</p><div class="ar-pw"><span>✨ 마법 힘 '+Math.round(s.dmg*10)+'</span><span>💗 마음 '+s.hearts+'개</span><span>💨 빠르기 '+Math.round(4000/s.cool)+'</span></div>'+
+function intro(msg){cancelAnimationFrame(raf);stopCam();G=null;$('.ar-st').innerHTML='';var c=$('canvas');c.getContext('2d').clearRect(0,0,c.width,c.height);hud(false);var s=stat(),l=SH()&&SH().left();
+  if(l&&!l.can){ov('<div class="ar-card" style="width:min(640px,100%)"><h2>'+(l.done?'🌙 오늘은 다섯 판 다 놀았어요!':'🎟️ 입장권을 다 썼어요!')+'</h2><p>'+(l.done?'몬스터들도 이제 잘 시간이래요.<br>내일 또 만나자!':'문제를 맞히면 입장권이 또 생겨요.<br>내일은 무료 두 장이 다시 와요!')+'</p><div class="ar-go">'+(l.done?'':'<button data-a="shop">🛍️ 상점 구경</button>')+'<button class="y" data-a="out">좋아요!</button></div></div>');return}
+  ov('<div class="ar-card"><h2>🔮 우리 집에 몬스터가 왔어!</h2><p>'+(msg||'톡 누르면 별빛! 꾹 눌렀다 놓으면 필살기!')+'</p><div class="ar-pw"><span>✨ 마법 힘 '+Math.round(s.dmg*10)+'</span><span>💗 마음 '+s.hearts+'개</span><span>💨 빠르기 '+Math.round(4000/s.cool)+'</span>'+(l?'<span>🎟️ 오늘 '+l.can+'판 할 수 있어요</span>':'')+'</div>'+
    '<div class="ar-lv">'+[1,2,3].map(function(i){return '<button data-lv="'+i+'" class="'+(i===sel?'on':'')+'">'+'⭐'.repeat(i)+' '+LV[i].n+'<small>'+(s.all>=LV[i].w?'잘 어울려요':'장비를 모으면 쉬워요')+'</small></button>'}).join('')+'</div>'+
    '<div class="ar-go"><button data-a="cam">📷 우리 집에서 하기</button><button class="y" data-a="forest">🌲 숲에서 하기</button></div><p class="sf">앉거나 제자리에서 해요. 카메라 화면은 배경으로만 보이고, 저장하거나 보내지 않아요.</p><div class="ar-go" style="margin-top:4px"><button data-a="out" style="background:#8a7fa8;box-shadow:0 5px 0 #5f5580;min-height:60px">나가기</button></div></div>')}
 function click(e){var b=e.target.closest('button');if(!b)return;var a=b.dataset.a;if(b.dataset.lv){sel=+b.dataset.lv;root.querySelectorAll('[data-lv]').forEach(function(x){x.classList.toggle('on',+x.dataset.lv===sel)});return}
   if(a==='cam'){useCam=true;ov('<div class="ar-card"><h2>📷 카메라를 켜고 있어요</h2><p>카메라를 써도 되는지 물어보면 어른과 함께 눌러요.</p><div class="ar-go"><button class="y" data-a="forest">🌲 그냥 숲에서 하기</button></div></div>');
     startCam().then(function(){if(useCam)begin()},function(er){if(root&&useCam&&er&&er.name!=='late'){useCam=false;stopCam();intro(camMsg(er))}})}
   else if(a==='forest'){useCam=false;stopCam();begin()}
-  else if(a==='out')close();else if(a==='pause')pause();else if(a==='home')intro();
+  else if(a==='out')close();else if(a==='shop'){close();if(SH())SH().open()}else if(a==='pause')pause();else if(a==='home')intro();
   else if(a==='resume'){if(useCam&&!stream){b.disabled=true;startCam().then(go,function(){if(!root)return;useCam=false;stopCam();go()})}else go()}
   else if(a==='again'){if(useCam&&!stream)startCam().then(begin,function(){if(!root)return;useCam=false;stopCam();begin()});else begin()}
   else if(a==='potion')potion();else if(a==='glass')glass()}
@@ -93,9 +96,9 @@ function go(){if(!root||!G)return;ov('');G.pause=false;G.last=performance.now()}
 function vis(){if(D.hidden){if(G&&!G.over){pause()}stopCam()}}
 function say(t,s){var e=$('.ar-say');if(!e)return;e.textContent=t;e.classList.add('on');clearTimeout(say.t);say.t=setTimeout(function(){e.classList.remove('on')},(s||1)*1000)}
 /* ── 한 판 ── */
-function begin(){if(!root)return;cancelAnimationFrame(raf);ov('');hud(true);$('.ar-st').innerHTML='';$('.ar-bossb').style.visibility='hidden';var s=stat(),L=LV[sel];
-  G={t:-3.2,last:performance.now(),s:s,L:L,ms:[],q:WAVE.slice(),ps:[],fx:[],hearts:s.hearts,max:s.hearts,score:0,combo:0,shots:0,help:0,miss:0,blocks:0,kills:0,cool:0,buf:null,hand:0,ht:0,potion:1,glass:1,gt:0,safe:0,idle:0,boss:null,over:false,pause:false,shake:0,cnt:4,fr:0,frs:0,chg:null,kings:0,tip:0};
-  size();hearts();$('.ar-sc').textContent='0';[['potion',1],['glass',1]].forEach(function(x){var b=$('[data-a='+x[0]+']');b.disabled=false;b.classList.remove('on')});raf=requestAnimationFrame(loop)}
+function begin(){if(!root)return;if(SH()&&!SH().left().can){intro();return}cancelAnimationFrame(raf);ov('');hud(true);$('.ar-st').innerHTML='';$('.ar-bossb').style.visibility='hidden';var s=stat(),L=LV[sel];
+  G={t:-3.2,last:performance.now(),s:s,L:L,ms:[],q:WAVE.slice(),ps:[],fx:[],hearts:s.hearts,max:s.hearts,score:0,combo:0,shots:0,help:0,miss:0,blocks:0,kills:0,cool:0,buf:null,hand:0,ht:0,potion:bag('potion'),glass:bag('glass'),gt:0,safe:0,idle:0,boss:null,over:false,pause:false,shake:0,cnt:4,fr:0,frs:0,chg:null,kings:0,tip:0};
+  size();hearts();$('.ar-sc').textContent='0';['potion','glass'].forEach(function(x){var b=$('[data-a='+x+']');b.disabled=false;b.style.visibility=G[x]?'':'hidden';b.classList.remove('on')});raf=requestAnimationFrame(loop)}
 function size(){G.pv=-1;var c=$('canvas'),k=Math.min(1.5,W.devicePixelRatio||1);G.W=root.clientWidth;G.H=root.clientHeight;c.width=Math.round(G.W*k);c.height=Math.round(G.H*k);G.k=k}
 function hearts(){$('.ar-he').textContent='💗'.repeat(Math.max(0,G.hearts))+'🤍'.repeat(Math.max(0,G.max-G.hearts))}
 function spawn(id,lane,ap){var d=M[id],e=D.createElement('div'),b=d.boss?620:440;e.className='ar-m';e.style.width=e.style.height=b+'px';e.innerHTML='<div class="pic" style="background-image:url('+BASE+'ar/'+id+'.webp'+V+')"></div>'+(d.boss?'':'<div class="hpb"><i></i></div>');
@@ -134,8 +137,8 @@ function hit(m,k,w){k=G.s.dmg*(k||1);var big=m.hp-k<=.001,blk=m.st==='ready';m.h
 function bye(m){m.st='bye';m.t=0;G.kills++;G.score+=m.def.boss?10:3;SN.bye();word(m.x,m.y-m.h*.9,m.def.boss?'항복이야~!':['좋았어!','반짝!','멋져!'][G.kills%3])}
 function hurt(m){if(G.safe>0)return;G.hearts--;G.combo=0;G.miss++;G.safe=1.8;SN.ouch();buzz(40);var b=$('.ar-bub');b.classList.add('on');setTimeout(function(){b.classList.remove('on')},550);
   if(G.hearts<=0){G.help++;G.hearts=Math.min(G.max,2);say('🧚 요정이 마음을 채워 줬어!',1.8);SN.heal()}else say('앗, 간지러워!',.9);hearts()}
-function potion(){if(!G||G.pause||G.over||!G.potion)return;if(G.hearts>=G.max){say('마음이 가득해!',.9);return}G.potion=0;G.hearts=Math.min(G.max,G.hearts+2);hearts();SN.heal();say('💗 마음이 차올랐어!',1.1);$('[data-a=potion]').disabled=true}
-function glass(){if(!G||G.pause||G.over||!G.glass||G.t<0)return;G.glass=0;G.gt=10;SN.block();say('🔭 어디를 눌러도 맞아!',1.3);$('[data-a=glass]').classList.add('on')}
+function potion(){if(!G||G.pause||G.over||!G.potion)return;if(G.hearts>=G.max){say('마음이 가득해!',.9);return}if(SH()&&!SH().use('potion'))return;G.potion=0;G.hearts=Math.min(G.max,G.hearts+2);hearts();SN.heal();say('💗 마음이 차올랐어!',1.1);$('[data-a=potion]').disabled=true}
+function glass(){if(!G||G.pause||G.over||!G.glass||G.t<0||SH()&&!SH().use('glass'))return;G.glass=0;G.gt=10;SN.block();say('🔭 어디를 눌러도 맞아!',1.3);$('[data-a=glass]').classList.add('on')}
 /* ── 반짝이 ── */
 var SP={};
 function star(c){if(SP[c])return SP[c];var k=D.createElement('canvas');k.width=k.height=96;var x=k.getContext('2d');x.translate(48,48);var g=x.createRadialGradient(0,0,2,0,0,46);g.addColorStop(0,'#fff');g.addColorStop(.35,c+'aa');g.addColorStop(1,c+'00');x.fillStyle=g;x.beginPath();x.arc(0,0,46,0,7);x.fill();x.beginPath();for(var i=0;i<10;i++){var r=i%2?13:30,a=i*Math.PI/5-Math.PI/2;x.lineTo(Math.cos(a)*r,Math.sin(a)*r)}x.closePath();x.lineJoin='round';x.lineWidth=7;x.strokeStyle='#fff';x.stroke();x.fillStyle=c;x.fill();return SP[c]=k}
@@ -143,8 +146,9 @@ function burst(x,y,n,c){for(var i=0;i<n&&G.fx.length<110;i++){var a=Math.random(
 function ring(x,y,r){G.fx.push({k:'r',x:x,y:y,t:0,T:.2,s:r})}
 function word(x,y,t){G.fx.push({k:'w',x:clamp(x,G.W*.15,G.W*.85),y:Math.max(G.H*.2,y),t:0,T:.75,s:t})}
 /* ── 돌아가는 부분 ── */
-function loop(n){if(!root||!G)return;raf=requestAnimationFrame(loop);var dt=Math.min(.05,(n-G.last)/1000);G.last=n;if(G.pause)return;G.fr++;G.frs+=dt;if(root.clientWidth!==G.W||root.clientHeight!==G.H)size();step(dt);draw(dt)}
+function loop(n){if(!root||!G)return;raf=requestAnimationFrame(loop);var dt=Math.min(.05,(n-G.last)/1000);G.last=n;if(G.pause)return;G.fr++;G.frs+=dt;if(root.clientWidth!==G.W||root.clientHeight!==G.H)size();step(dt);if(G)draw(dt)}
 function step(dt){G.t+=dt;var i;
+  if(!G.paid&&G.t>=0){G.paid=1;if(SH()&&!SH().play()){intro('잠깐 쉬었다가 다시 눌러 줘요!');return}}
   if(G.t<0){var c=Math.ceil(-G.t);if(c!==G.cnt&&c<=3){G.cnt=c;say(c===3?'별빛 마법 준비!':c===2?'하나, 둘…':'시작!',.95);SN.cnt(c-1)}return}
   if(G.cool>0)G.cool-=dt;if(G.cool<=0&&G.buf){var b=G.buf;G.buf=null;fire(b[0]&&alive(b[0])?b[0]:closest(),b[1],b[2])}
   if(G.chg){var ch=G.chg,q0=pct();ch.t+=dt;G.idle=0;var q1=pct();if(!q0&&q1)startHum();if(q1>=1&&!ch.full){ch.full=ch.t;stopHum();SN.full();buzz(20)}if(ch.full&&ch.t-ch.full>1.5&&!ch.told){ch.told=1;say('👆 이제 손을 놓아요!',1.3)}}
@@ -204,9 +208,9 @@ function charge(x,q){var w=G.H*.46,X=G.W-G.H*.09-w+TIP[1][0]*w,Y=G.H*1.04-w+TIP[
 function king(x,p){var k=clamp(p.t/p.T,0,1),e=k*(.6+.4*k),X=p.x0+(p.x-p.x0)*e,Y=p.y0+(p.y-p.y0)*e-Math.sin(k*Math.PI)*G.H*.1,i,c,T=p.tr;T.push([X,Y]);if(T.length>16)T.shift();x.save();x.lineCap='round';x.lineJoin='round';var b=G.H*.022;x.lineWidth=b*1.25;
   if(T.length>1)for(c=0;c<5;c++){x.strokeStyle=RB[c];x.globalAlpha=.9;x.beginPath();for(i=0;i<T.length;i++){var A=T[Math.max(0,i-1)],B=T[Math.min(T.length-1,i+1)],dx=B[0]-A[0],dy=B[1]-A[1],l=Math.hypot(dx,dy)||1,o=(c-2)*b;x[i?'lineTo':'moveTo'](T[i][0]-dy/l*o,T[i][1]+dx/l*o)}x.stroke()}
   x.globalAlpha=1;x.translate(X,Y);x.rotate(calm?0:Math.sin(k*9)*.25);pic2(x,KING,G.H*(.23-.04*e));x.restore()}
-function end(){if(!root||!G)return;cancelAnimationFrame(raf);stopCam();G.chg=null;stopHum();var c=$('canvas');c.getContext('2d').clearRect(0,0,c.width,c.height);SN.win();hud(false);$('.ar-bossb').style.visibility='hidden';var s=G.tired||G.help>1?1:G.help||G.miss>2?2:3;G.stars=s;
-  ov('<div class="ar-card"><div class="ar-st3">'+[1,2,3].map(function(i){return '<i class="'+(i<=s?'on':'')+'">⭐</i>'}).join('')+'</div><h2>'+(G.tired?'대장과 신나게 놀았어요!':'몬스터를 모두 별빛으로 돌려보냈어요!')+'</h2><div class="ar-pw"><span>⭐ 별빛 '+G.score+'</span><span>🏳️ 항복 '+G.kills+'마리</span><span>🌈 필살기 '+G.kings+'번</span><span>🛡️ 막기 '+G.blocks+'번</span></div><p>'+(G.blocks?'몸을 부풀릴 때 딱 막았구나! 최고야!':'몬스터가 볼을 부풀릴 때 누르면 장난을 막을 수 있어!')+'</p><div class="ar-go"><button class="y" data-a="again">한 판 더!</button><button data-a="home">처음으로</button></div><p class="sf">시험판이라 선물은 아직 없어요. 눈과 팔도 잠깐 쉬어요.</p></div>')}
+function end(){if(!root||!G)return;cancelAnimationFrame(raf);stopCam();G.chg=null;stopHum();var c=$('canvas');c.getContext('2d').clearRect(0,0,c.width,c.height);SN.win();hud(false);$('.ar-bossb').style.visibility='hidden';var s=G.tired||G.help>1?1:G.help||G.miss>2?2:3;G.stars=s;var more=TRY?1:SH().left().can;
+  ov('<div class="ar-card"><div class="ar-st3">'+[1,2,3].map(function(i){return '<i class="'+(i<=s?'on':'')+'">⭐</i>'}).join('')+'</div><h2>'+(G.tired?'대장과 신나게 놀았어요!':'몬스터를 모두 별빛으로 돌려보냈어요!')+'</h2><div class="ar-pw"><span>⭐ 별빛 '+G.score+'</span><span>🏳️ 항복 '+G.kills+'마리</span><span>🌈 필살기 '+G.kings+'번</span><span>🛡️ 막기 '+G.blocks+'번</span></div><p>'+(G.blocks?'몸을 부풀릴 때 딱 막았구나! 최고야!':'몬스터가 볼을 부풀릴 때 누르면 장난을 막을 수 있어!')+'</p><div class="ar-go">'+(more?'<button class="y" data-a="again">한 판 더!</button><button data-a="home">처음으로</button>':'<button class="y" data-a="out">또 만나요!</button>')+'</div><p class="sf">'+(TRY?'시험판이에요. ':more?'오늘 '+more+'판 더 할 수 있어요. ':SH().left().done?'오늘은 다섯 판 다 놀았어요. 내일 또 만나자! ':'문제를 맞히면 입장권이 또 생겨요. ')+'눈과 팔도 잠깐 쉬어요.</p></div>')}
 W.JWAR={open:open,close:close,stat:stat,_g:function(){return G},_cam:function(){return stream}};
-/* 시험판 들어가는 버튼: 게임 화면 어디서나 아래 가운데 */
-D.addEventListener('DOMContentLoaded',function(){style();var b=D.createElement('button');b.id='jwArBtn';b.type='button';b.textContent='🔮 몬스터 놀이 (시험판)';b.onclick=open;D.body.appendChild(b)});
+/* 시험판(?ar=1)에서만 어디서나 보이는 버튼. 평소에는 마을 별방울 상점에서 들어감 */
+if(TRY)D.addEventListener('DOMContentLoaded',function(){style();var b=D.createElement('button');b.id='jwArBtn';b.type='button';b.textContent='🔮 몬스터 놀이 (시험판)';b.onclick=open;D.body.appendChild(b)});
 })(window);
