@@ -64,16 +64,20 @@ var CSS='@keyframes jwChibiBreath{0%,100%{transform:translateY(0)}50%{transform:
  '.jw-chibi-room .jw-chibi-stack{position:absolute;inset:0;transform-origin:50% 97%;animation:jwChibiBreath 3.2s ease-in-out infinite}'+
  '.jw-chibi-turn{position:absolute;right:6px;bottom:6px;pointer-events:auto;border:1px solid #e9c46a;background:#1d2538;color:#f5e6b8;border-radius:16px;padding:6px 12px;font-size:13px;font-weight:700;cursor:pointer;min-height:34px;z-index:3}'+
  '#jqHDControls{display:none!important}';
-function sig(eq){eq=XC(eq||{});var en=enhOf(eq);return ['head','neck','wrist','gloves','boots','outfit','back','weapon'].map(function(s){return rank(eq[s])+(en[s]?'+'+en[s]:'')}).join('')+'v'+view}
-function html(eq,context){eq=XC(eq||{});context=context||'main';var v=context==='main'?VIEWS[view]:'front';
+/* 내 옷장(jw-wardrobe.js): 겉모습·색만 바꿈. 파일이 없으면 예전 그대로 */
+function WA(eq){try{return window.JWWardrobe?window.JWWardrobe.apply(eq||{},true):XC(eq||{})}catch(e){return XC(eq||{})}}
+function WP(h){try{return window.JWWardrobe?window.JWWardrobe.paint(h,D):h}catch(e){return h}}
+function WS(){try{return window.JWWardrobe?window.JWWardrobe.dsig():''}catch(e){return ''}}
+function sig(eq){eq=WA(eq);var en=enhOf(eq);return ['head','neck','wrist','gloves','boots','outfit','back','weapon'].map(function(s){return rank(eq[s])+(en[s]?'+'+en[s]:'')}).join('')+'v'+view+WS()}
+function html(eq,context){eq=WA(eq);context=context||'main';var v=context==='main'?VIEWS[view]:'front';
   var box=context==='main'?'height:100%;':context==='home'?'height:100%;':context==='preview'?'height:min(420px,60vh);':'width:100%;';
   var turn=context==='main'?'<button type="button" class="jw-chibi-turn" aria-label="캐릭터 돌려보기" onclick="try{parent.JWChibiRoom.turn();draw()}catch(e){}">↻ '+VIEW_KO[(view+1)%4]+' 보기</button>':'';
-  return '<style>'+CSS+'</style><div class="jw-chibi-room jw-chibi-'+context+'" data-jw-chibi-sig="'+sig(eq)+'" data-jw-chibi-view="'+v+'" role="img" aria-label="여요정 착용 모습" style="'+box+'"><div class="jw-chibi-stack">'+layers(eq,v)+'</div></div>'+turn}
+  return '<style>'+CSS+'</style><div class="jw-chibi-room jw-chibi-'+context+'" data-jw-chibi-sig="'+sig(eq)+'" data-jw-chibi-view="'+v+'" role="img" aria-label="여요정 착용 모습" style="'+box+'"><div class="jw-chibi-stack">'+WP(layers(eq,v))+'</div></div>'+turn}
 B.elfHTML=function(eq,v,ctx){return isElf()?html(eq,ctx):orig.elfHTML.apply(this,arguments)};
 B.mythicHTML=function(eq,v,ctx,idx){return isElf()?html(eq,ctx):orig.mythicHTML.apply(this,arguments)};
 B.elfThumb=function(id){return D.icons[id]||orig.elfThumb.apply(this,arguments)};
 B.mythicThumb=function(id,lv){return (isElf()&&D.icons[id])||orig.mythicThumb.apply(this,arguments)};
-window.JWChibiRoom={version:3,sig:sig,html:html,turn:function(){view=(view+1)%4},icons:D.icons};
+window.JWChibiRoom={version:3,sig:sig,html:html,turn:function(){view=(view+1)%4},icons:D.icons,parts:function(){return D}};
 function fixHome(){if(!isElf())return;var h=document.querySelector('#labGearHome .lab-gear-preview');if(!h)return;
   var eq;try{eq=B.load().eq}catch(e){return}
   var cur=h.querySelector('.jw-chibi-room');if(cur&&cur.getAttribute('data-jw-chibi-sig')===sig(eq))return;h.innerHTML=html(eq,'home')}

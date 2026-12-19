@@ -63,14 +63,18 @@ var CSS='@keyframes jwKChibiBreath{0%,100%{transform:translateY(0)}50%{transform
  '.jw-kchibi-room .jw-kchibi-stack{position:absolute;inset:0;transform-origin:50% 97%;animation:jwKChibiBreath 3.2s ease-in-out infinite}'+
  '.jw-kchibi-turn{position:absolute;right:6px;bottom:6px;pointer-events:auto;border:1px solid #e9c46a;background:#1d2538;color:#f5e6b8;border-radius:16px;padding:6px 12px;font-size:13px;font-weight:700;cursor:pointer;min-height:34px;z-index:3}'+
  '#jqHDControls{display:none!important}';
-function sig(eq){eq=eq||{};var en=enhOf(eq);return ['head','neck','wrist','gloves','boots','outfit','back','weapon'].map(function(s){return rank(eq[s])+(en[s]?'+'+en[s]:'')}).join('')+'v'+view}
-function html(eq,context){context=context||'main';var v=context==='main'?VIEWS[view]:'front';
+/* 내 옷장(jw-wardrobe.js): 겉모습·색만 바꿈. 파일이 없으면 예전 그대로 */
+function WA(eq){try{return window.JWWardrobe?window.JWWardrobe.apply(eq||{},false):eq||{}}catch(e){return eq||{}}}
+function WP(h){try{return window.JWWardrobe?window.JWWardrobe.paint(h,D):h}catch(e){return h}}
+function WS(){try{return window.JWWardrobe?window.JWWardrobe.dsig():''}catch(e){return ''}}
+function sig(eq){eq=WA(eq);var en=enhOf(eq);return ['head','neck','wrist','gloves','boots','outfit','back','weapon'].map(function(s){return rank(eq[s])+(en[s]?'+'+en[s]:'')}).join('')+'v'+view+WS()}
+function html(eq,context){eq=WA(eq);context=context||'main';var v=context==='main'?VIEWS[view]:'front';
   var box=context==='main'?'height:100%;':context==='home'?'height:100%;':context==='preview'?'height:min(420px,60vh);':'width:100%;';
   var turn=context==='main'?'<button type="button" class="jw-kchibi-turn" aria-label="캐릭터 돌려보기" onclick="try{parent.JWChibi4Room.turn();draw()}catch(e){}">↻ '+VIEW_KO[(view+1)%4]+' 보기</button>':'';
-  return '<style>'+CSS+'</style><div class="jw-kchibi-room jw-kchibi-'+context+'" data-jw-kchibi-sig="'+sig(eq)+'" data-jw-kchibi-view="'+v+'" role="img" aria-label="착용 모습" style="'+box+'"><div class="jw-kchibi-stack">'+layers(eq,v)+'</div></div>'+turn}
+  return '<style>'+CSS+'</style><div class="jw-kchibi-room jw-kchibi-'+context+'" data-jw-kchibi-sig="'+sig(eq)+'" data-jw-kchibi-view="'+v+'" role="img" aria-label="착용 모습" style="'+box+'"><div class="jw-kchibi-stack">'+WP(layers(eq,v))+'</div></div>'+turn}
 B.hasMythic=function(eq){if(isKnight()&&roomOpen())return true;return orig.hasMythic.apply(this,arguments)};
 B.mythicHTML=function(eq,v,ctx){return isKnight()?html(eq,ctx):orig.mythicHTML.apply(this,arguments)};
-window.JWChibi4Room={version:'c4',sig:sig,html:html,turn:function(){view=(view+1)%4},htmlFor:function(idx,eq,ctx){var o=D;D=DS[idx]||D;try{return html(eq,ctx)}finally{D=o}}};
+window.JWChibi4Room={version:'c4',parts:function(){return D},sig:sig,html:html,turn:function(){view=(view+1)%4},htmlFor:function(idx,eq,ctx){var o=D;D=DS[idx]||D;try{return html(eq,ctx)}finally{D=o}}};
 function fixHome(){if(!isKnight())return;var h=document.querySelector('#labGearHome .lab-gear-preview');if(!h)return;
   var eq;try{eq=B.load().eq}catch(e){return}
   var cur=h.querySelector('.jw-kchibi-room');if(cur&&cur.getAttribute('data-jw-kchibi-sig')===sig(eq))return;h.innerHTML=html(eq,'home')}
