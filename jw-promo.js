@@ -1,7 +1,7 @@
 /* V236.62 진급 선물 상자 (독립 스크립트, 게임 규칙·보상은 건드리지 않음)
    선물(천상+메카닉) 조건: ① 게임 안 진급(학습 기록의 "🎓 진급하기": 다음 학년 100문제 95%·과목별 90%) 한 번 이상 ② 푼 문제 10,000개 이상.
      그냥 "학년 변경"만 한 경우는 ①이 되지 않음(진급 기록 studyProgressV5.earned는 진급하기에서만 쌓임).
-   홈 오른쪽 아래 🎁 버튼(푼 문제 2,000개부터 보임) → 조건과 진행 막대. 두 조건을 다 채운 날을 기록해 둠(시상식은 천상·메카닉을 넣을 때 연결).
+   조건 창은 홈에서 딱 한 번만(푼 문제 2,000개부터) 보여 주고, 다 채웠을 때 한 번 더 알림. 점수에 매달리지 않게 버튼·숫자는 늘 띄우지 않음. 두 조건을 다 채운 날을 기록해 둠(시상식은 천상·메카닉을 넣을 때 연결).
    읽는 곳: little_lab_growth_v1_(earned·correctCount), little_lab_extra_v2_<탐험가>_<학년>.studyProgressV5.earned — 읽기만 함.
    저장: jw_promo_v1_<탐험가>_<학년>(학년 변경 때 따라가지 않으므로 탐험가 이름 기준 jw_promo_v1_<탐험가>도 같이 씀). 끄기: ?promo=0 */
 (function(){'use strict';
@@ -22,10 +22,7 @@ function vis(el){if(!el||!el.getClientRects().length)return false;var r=el.getBo
 function find(sel){var rs=roots();for(var i=0;i<rs.length;i++){var l=rs[i].querySelectorAll(sel);for(var j=0;j<l.length;j++)if(vis(l[j]))return l[j]}return null}
 function fmt(n){return n.toLocaleString('ko-KR')}
 
-var CSS='#jwpBtn{position:fixed;right:max(18px,2vw);bottom:64px;z-index:2147482000;border:3px solid #b07ad8;border-radius:20px;background:linear-gradient(#f3e4ff,#c79bf0);color:#3a1c58;box-shadow:0 5px 0 #6a3d92,0 8px 18px #0006;font:900 clamp(15px,1.7vw,20px) "Malgun Gothic","Apple SD Gothic Neo",sans-serif;padding:.35em .8em;cursor:pointer;display:none;text-align:left;line-height:1.2}'+
-'#jwpBtn:active{transform:translateY(3px);box-shadow:0 2px 0 #6a3d92}#jwpBtn small{display:block;font-size:.72em;margin-top:3px}#jwpBtn .jp-m{display:block;height:7px;border-radius:9px;background:#fff8;margin-top:4px;overflow:hidden}#jwpBtn .jp-m b{display:block;height:100%;background:linear-gradient(90deg,#ffd84a,#ff9f2a)}'+
-'#jwpBtn.jp-ready{background:linear-gradient(#fff6c8,#ffc94a);border-color:#c9963a;animation:jpGlow 1s ease-in-out infinite alternate}@keyframes jpGlow{to{box-shadow:0 5px 0 #7a5420,0 0 26px 6px #ffd84a}}'+
-'#jwpPanel{position:fixed;inset:0;z-index:2147483200;background:#0a0614b8;display:flex;align-items:center;justify-content:center;font-family:"Malgun Gothic","Apple SD Gothic Neo",sans-serif}'+
+var CSS='#jwpPanel{position:fixed;inset:0;z-index:2147483200;background:#0a0614b8;display:flex;align-items:center;justify-content:center;font-family:"Malgun Gothic","Apple SD Gothic Neo",sans-serif}'+
 '#jwpPanel .jp-card{position:relative;width:min(720px,94vw);max-height:92vh;overflow:auto;box-sizing:border-box;background:#fdf7ff;border:5px solid #b07ad8;border-radius:28px;box-shadow:0 8px 0 #6a3d92,0 20px 50px #000a;padding:20px 26px;color:#3a1c58;text-align:center}'+
 '#jwpPanel h2{color:#3a1c58;background:none;text-shadow:none;margin:0 0 6px;font-size:clamp(24px,3vw,34px)}#jwpPanel .jp-x{position:absolute;right:12px;top:10px;border:3px solid #b07ad8;background:#f3e4ff;border-radius:14px;font:900 22px sans-serif;width:44px;height:44px;cursor:pointer;color:#3a1c58}'+
 '#jwpPanel .jp-box{font-size:clamp(70px,10vw,110px);line-height:1;margin:4px 0;filter:drop-shadow(0 0 18px #d8a8ff);animation:jpBob 2s ease-in-out infinite}@keyframes jpBob{50%{transform:translateY(-6px) rotate(-3deg)}}'+
@@ -41,25 +38,21 @@ function show(){var i=info();if(!i)return;var q=state(i),s=st()||{};close();addC
   function row(ok,ic,label,sub,pct,nt){return '<div class="jp-c'+(ok?' jp-ok':'')+'"><span class="jp-i">'+(ok?'✅':ic)+'</span><span class="jp-l">'+label+(sub?'<small>'+sub+'</small>':'')+'</span>'+(pct!=null?'<span class="jp-bar"><b style="width:'+pct+'%"></b></span>':'')+'<span class="jp-n">'+nt+'</span></div>'}
   var msg,voice;
   if(q.all){msg='🎉 모든 조건을 채웠어요! 진급 시상식이 곧 열려요.';voice='모든 조건을 채웠어요! 진급 시상식이 곧 열려요.'}
-  else if(q.a&&!q.b){msg='🎓 진급 축하해요! 문제를 '+fmt(GOAL-i.n)+'개 더 풀면 선물 상자가 열려요.';voice='진급 축하해요! 문제를 '+(GOAL-i.n)+'개 더 풀면 선물 상자가 열려요.'}
-  else if(!q.b){msg='문제를 '+fmt(GOAL-i.n)+'개 더 풀고, 진급하면 열려요!';voice='문제를 '+(GOAL-i.n)+'개 더 풀고, 진급하면 열려요!'}
+  else if(q.a&&!q.b){msg='🎓 진급 축하해요! 즐겁게 문제를 풀다 보면 선물 상자가 열려요.';voice='진급 축하해요! 즐겁게 문제를 풀다 보면 선물 상자가 열려요.'}
+  else if(!q.b){msg='서두르지 않아도 돼요. 다 채우면 토리가 알려 줄게요!';voice=msg}
   else {msg='거의 다 왔어요! 학습 기록에서 진급 조건을 채우고 진급하면 열려요.';voice=msg}
   var p=D.createElement('div');p.id='jwpPanel';
   p.innerHTML='<div class="jp-card"><button class="jp-x" aria-label="닫기">✕</button><h2>🎁 진급 선물 상자</h2><div class="jp-box">'+(q.all?'🎁':'🎁')+'</div>'+
    '<div class="jp-hint">✨ 하늘빛 날개 장비와 🤖 로봇 장비가 들어 있어요!<br>열심히 공부해서 진급한 탐험가만 열 수 있어요.</div>'+
-   row(q.b,'📚','문제 10,000개 풀기','',Math.min(100,Math.round(i.n/GOAL*100)),fmt(Math.min(i.n,GOAL))+' / '+fmt(GOAL))+
+   row(q.b,'📚','문제 10,000개 풀기','',Math.min(100,Math.round(i.n/GOAL*100)),q.b?'다 했어요':'')+
    row(q.a,'🎓','게임 안에서 진급하기','학습 기록의 진급 시험(정답률 95%)을 통과하고 「진급하기」',null,q.a?(i.title||'진급 완료'):'아직')+
    '<div class="jp-msg">'+msg+'</div><button class="jp-bt" data-close>좋아!</button></div>';
   p.addEventListener('click',function(e){e.stopPropagation();if(e.target===p||e.target.closest('.jp-x')||e.target.closest('[data-close]'))close()});
   D.body.appendChild(p);say('진급 선물 상자. '+voice)}
-function btn(){var b=D.getElementById('jwpBtn');if(!b){addCss();b=D.createElement('button');b.id='jwpBtn';b.addEventListener('click',function(e){e.stopPropagation();show()});D.body.appendChild(b)}return b}
-function tick(){var b=btn(),i=info(),home=i&&find('[data-action=explore].explore');
-  if(!i||!home){b.style.display='none';return}
-  var q=state(i);if(q.all){var s=st()||{};if(!s.readyAt){s.readyAt=Date.now();s.at={n:i.n,c:i.c,title:i.title};save(s)}}
-  var show=i.n>=SHOW||q.a;b.style.display=show?'block':'none';if(!show)return;
-  var h=q.all?'🎁 진급 선물 준비 완료!<small>시상식이 곧 열려요</small>':'🎁 진급 선물<small>'+fmt(Math.min(i.n,GOAL))+' / '+fmt(GOAL)+'</small><span class="jp-m"><b style="width:'+Math.min(100,i.n/GOAL*100).toFixed(1)+'%"></b></span>';
-  if(b.innerHTML!==h)b.innerHTML=h;b.classList.toggle('jp-ready',q.all);
-  var d=D.getElementById('jwdBtn'),dr=d&&d.style.display!=='none'&&d.getBoundingClientRect();b.style.right=dr&&dr.width?(innerWidth-dr.left+10)+'px':'';b.style.bottom=dr&&dr.width?(innerHeight-dr.bottom)+'px':''}
+/* 홈에서 한 번만: seen=조건을 보여 줌, told=다 채운 것을 알려 줌 */
+function busy(){return ['jwStory','jwgBub','jwdPanel','jwpPanel','jwSp','jwAr'].some(function(x){return D.getElementById(x)})}
+function tick(){var i=info();if(!i)return;var q=state(i),s=st()||{};if(q.all&&!s.readyAt){s.readyAt=Date.now();s.at={n:i.n,c:i.c,title:i.title};save(s)}
+  if(q.all?s.told:s.seen||i.n<SHOW&&!q.a)return;if(busy()||!find('[data-action=explore].explore'))return;s.seen=1;if(q.all)s.told=1;save(s);show()}
 setInterval(function(){try{tick()}catch(e){}},700);
 W.JWPromo={show:show,info:info,state:st};
 })();

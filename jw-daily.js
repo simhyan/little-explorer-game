@@ -1,7 +1,7 @@
 /* V236.61 오늘의 모험 + 첫 화면 꾸미기 (독립 스크립트, 게임 규칙·보상·재료는 건드리지 않음)
    오늘의 모험: 하루 작은 목표 3개(문제 20개 풀기 · 정답 N개 · 몬스터 2마리). 셋 다 하면 도장 1개 + 몬스터 스티커 1장.
      도장 7개마다 그날 스티커는 반짝 황금. 하루 빠져도 도장은 없어지지 않음(날짜 연속 아님).
-     홈 오른쪽 아래 🌟 버튼(문제 10개 푼 뒤 보임) → 목표·도장판·스티커북.
+     홈 오른쪽 아래 🌟 버튼(문제 10개 푼 뒤 보임, 셋 다 하면 다음 날까지 사라짐) → 목표·도장판·스티커북.
    읽는 곳: little_lab_growth_v1_(earned·correctCount), little_lab_v71_battle_(kills), JW71Assets(몬스터 그림) — 읽기만 함.
    저장: jw_daily_v1_<탐험가>_<학년>. 끄기: ?daily=0
    첫 화면: 탐험가 고르는 화면에 그림책 배경과 토리 소개. */
@@ -34,7 +34,7 @@ function nextSticker(s){var L=stickerList();for(var i=0;i<L.length;i++)if(s.stic
 function roots(){var r=[D];D.querySelectorAll('*').forEach(function(e){if(e.shadowRoot)r.push(e.shadowRoot)});return r}
 function vis(el){if(!el||!el.getClientRects().length)return false;var r=el.getBoundingClientRect();return r.width>4&&r.height>4}
 function find(sel){var rs=roots();for(var i=0;i<rs.length;i++){var l=rs[i].querySelectorAll(sel);for(var j=0;j<l.length;j++)if(vis(l[j]))return l[j]}return null}
-function busy(){return !!(D.getElementById('jwStory')||D.getElementById('jwgBub')||D.getElementById('jwdPanel'))}
+function busy(){return !!(D.getElementById('jwStory')||D.getElementById('jwgBub')||D.getElementById('jwdPanel')||D.getElementById('jwpPanel')||D.getElementById('jwSp')||D.getElementById('jwAr'))}
 
 var CSS='#jwdBtn{position:fixed;right:max(18px,2vw);bottom:64px;z-index:2147482000;border:3px solid #c9963a;border-radius:20px;background:linear-gradient(#fff3c4,#ffd84a);color:#3a2410;box-shadow:0 5px 0 #7a5420,0 8px 18px #0006;font:900 clamp(16px,1.8vw,22px) "Malgun Gothic","Apple SD Gothic Neo",sans-serif;padding:.35em .9em;cursor:pointer;display:none}'+
 '#jwdBtn:active{transform:translateY(3px);box-shadow:0 2px 0 #7a5420}#jwdBtn.all{background:linear-gradient(#c9f7c0,#6ad06a)}#jwdBtn i{font-style:normal;display:inline-block;margin-left:.3em;padding:0 .45em;border-radius:999px;background:#3a2410;color:#ffe9a8;font-size:.8em}'+
@@ -94,7 +94,7 @@ function tick(){var k=pk(),home=k&&find('[data-action=explore].explore'),b=btn()
   if(!s.fin&&s.done.every(Boolean)){s.fin=1;s.stamps++;var x=nextSticker(s),au=s.stamps%7===0;
     if(x){if(s.stickers.indexOf(x.id)<0)s.stickers.push(x.id);if(au&&s.gold.indexOf(x.id)<0)s.gold.push(x.id);s.pend={id:x.id,gold:au}}else s.pend={};ch=true;toast('🌟 오늘의 모험 3/3 완료! 홈에서 도장을 받아요')}
   if(ch)save(s);
-  var show=!!home&&(i.n>=10||s.stamps>0);b.style.display=show?'block':'none';
+  var show=!!home&&!s.fin&&(i.n>=10||s.stamps>0);/* 다 하면 그날은 사라짐 */b.style.display=show?'block':'none';
   if(show){var n=s.done.filter(Boolean).length,h=(s.fin?'🌟 오늘의 모험 완료':'🌟 오늘의 모험')+'<i>'+n+'/3</i>';if(b.innerHTML!==h)b.innerHTML=h;b.classList.toggle('all',!!s.fin)}
   if(home&&s.pend&&!busy())celebrate(s)}
 
