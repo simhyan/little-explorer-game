@@ -6,7 +6,7 @@
 if(/[?&](quest|story)=0\b/.test(location.search))return;
 var BASE=((D.currentScript&&D.currentScript.src)||'').replace(/[?#].*$/,'').replace(/[^\/]*$/,'');
 var PARTS=[['🚪','시작'],['😆','소동'],['🐉','꼬미'],['👑','대장'],['🌟','끝']];
-var BOOKS=[{t:'1부 · 새벽별 등불과 여덟 번째 노래',a:['intro','c1','c2','c3','c4','c5','c6','c7','c8']},{t:'2부 · 하늘 나라와 하얀 깃털 편지',a:['c9','c10','c11','c12','c13','c14']}];
+var BOOKS=[{t:'1부 · 새벽별 등불과 여덟 번째 노래',a:['intro','c1','c2','c3','c4','c5','c6','c7','c8']},{t:'2부 · 하늘 나라와 하얀 깃털 편지',a:['c9','c10','c11','c12','c13','c14']},{t:'3부 · 똑딱 마을과 쉬는 날을 잊은 시계',a:['c15','c16','c17','c18','c19','c20']}];var TABN=[' · 새벽별 등불',' · 하늘 나라',' · 똑딱 마을'];
 var root=null,tab=-1;
 function S(){return W.JWStory}
 function esc(t){return String(t).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
@@ -39,7 +39,7 @@ var CSS='#jwQuest{position:fixed;inset:0;z-index:99990;background:#0b0716d9;disp
 '#jwQuest .ts{position:absolute;left:50%;bottom:22%;transform:translateX(-50%);background:#fffaf0;color:#3a2410;font-weight:800;padding:12px 20px;border-radius:16px;box-shadow:0 6px 20px #0008;font-size:18px;white-space:nowrap}'+
 'body.jwqOpen #jwdBtn,body.jwqOpen #jwpBtn,body.jwqOpen #jwVillageBtn,body.jwqOpen #jwArBtn{display:none!important}@media(orientation:landscape){#jwQuest .gr{grid-auto-rows:minmax(150px,1fr)}#jwQuest .cd .im{aspect-ratio:auto;flex:1;min-height:80px}}@media(orientation:portrait){#jwQuest .gr{--c:2!important;grid-auto-rows:max-content}#jwQuest .cd .im{aspect-ratio:auto;height:min(28vw,250px);flex:none}}@media(prefers-reduced-motion:reduce){#jwQuest .cd.now,#jwQuest .cd.next{animation:none}}';
 function open(){if(root||!S()||!S().state()||S().busy())return;var I=info(),cur=current(I);
-  if(tab<0)tab=cur&&BOOKS[1].a.indexOf(cur)>=0?1:cur?0:(I.c9&&I.c9.n?1:0);
+  {tab=0;BOOKS.forEach(function(b,i){if(cur?b.a.indexOf(cur)>=0:(I[b.a[0]]&&I[b.a[0]].n))tab=i})}
   if(!D.getElementById('jwQuestCss')){var st=D.createElement('style');st.id='jwQuestCss';st.textContent=CSS;D.head.appendChild(st)}
   root=D.createElement('div');root.id='jwQuest';root.setAttribute('role','dialog');root.setAttribute('aria-label','이야기 퀘스트');D.body.appendChild(root);D.body.classList.add('jwqOpen');draw();
   root.addEventListener('click',function(e){var b=e.target.closest('button');if(!b){if(e.target===root)close();return}
@@ -47,7 +47,7 @@ function open(){if(root||!S()||!S().state()||S().busy())return;var I=info(),cur=
   D.addEventListener('keydown',key)}
 function key(e){if(e.key==='Escape')close()}
 function close(){if(!root)return;root.remove();root=null;D.body.classList.remove('jwqOpen');D.removeEventListener('keydown',key)}
-function draw(){var I=info(),cur=current(I),B=BOOKS[tab],h='<h2>📜 나의 이야기</h2><button class="x" data-x="1" aria-label="닫기">✕</button><div class="tb">'+BOOKS.map(function(b,i){return '<button data-t="'+i+'" class="'+(i===tab?'on':'')+'">'+(i+1)+'부'+(i===0?' · 새벽별 등불':' · 하늘 나라')+'</button>'}).join('')+'</div>';
+function draw(){var I=info(),cur=current(I),B=BOOKS[tab],h='<h2>📜 나의 이야기</h2><button class="x" data-x="1" aria-label="닫기">✕</button><div class="tb">'+BOOKS.map(function(b,i){return '<button data-t="'+i+'" class="'+(i===tab?'on':'')+'">'+(i+1)+'부'+TABN[i]+'</button>'}).join('')+'</div>';
   h+='<div class="gr" style="--c:'+(B.a.length>6?5:3)+'">'+B.a.map(function(p){var x=I[p]||{st:'lock',n:0},L=x.st==='lock',bd={done:'✅ 다 봤어요',now:'⭐ 모험 중',next:'✨ 다음 이야기',lock:'🔒 비밀'}[x.st];
     return '<button class="cd '+x.st+'" data-p="'+p+'"><div class="im" style="background-image:url(\''+(L?'':pic(p))+'\')">'+(L?'<span class="q">❔</span>':'')+'</div>'+'<span class="bd">'+bd+'</span><b>'+esc(L?'???':title(p))+'</b><div class="dt">'+PARTS.map(function(_,i){return '<i class="'+(i<x.n?'y':'')+'"></i>'}).join('')+'</div></button>'}).join('')+'</div>';
   var c=cur&&I[cur];
